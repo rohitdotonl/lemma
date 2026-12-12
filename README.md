@@ -92,7 +92,7 @@ Dictionary has no account, analytics or cloud sync. Searches run locally. The ap
 
 ## Troubleshooting
 
-If the icon is missing, run `omarchy-shell shell reloadPlugins` and `omarchy-bar put lexcore.dictionary` with your installed ID. If no entries load, try `/usr/bin/python3 -m lexcore lookup dictionary --limit 1` in a terminal. A working lookup confirms the engine can find its indexes. For a checksum error, keep the existing data and investigate the mismatch before replacing any files.
+If the panel still shows the previous interface after an update, run `omarchy-restart-shell` to refresh cached components. This briefly restarts the desktop shell. If the icon is missing, run `omarchy-shell shell reloadPlugins` and `omarchy-bar put lexcore.dictionary` with your installed ID. If no entries load, try `/usr/bin/python3 -m lexcore lookup dictionary --limit 1` in a terminal. A working lookup confirms the engine can find its indexes. For a checksum error, keep the existing data and investigate the mismatch before replacing any files.
 
 ## Development and reuse
 

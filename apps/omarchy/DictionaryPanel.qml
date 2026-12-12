@@ -76,7 +76,7 @@ KeyboardPanel {
       libraryOpen = false
       if (loadedContent) loadedContent.restoreOffset(savedScroll)
       if (showingRecent) recent()
-      if (!result.query && searchValue) suggestTimer.restart()
+      if (searchValue && searchValue !== candidateQuery && !searchValue.includes("|")) suggestTimer.restart()
     } else {
       remember()
       savedScroll = loadedContent ? loadedContent.offset : 0
@@ -275,7 +275,10 @@ KeyboardPanel {
     remember()
     opened = false
     suggestTimer.stop()
-    if (candidateQuery !== searchValue) candidates = []
+    if (candidateQuery !== searchValue && statusKey !== "loading") {
+      candidates = []
+      if (result.word) searchValue = result.query
+    }
     releaseHeight.after(32)
     candidateIndex = -1
   }
@@ -380,7 +383,9 @@ KeyboardPanel {
         statusKey = "noSelection"
       }
     } else if (job.action === "suggest") {
-      if (opened && search && search.text === job.value && !libraryOpen && !statusKey && !result.query) {
+      if (opened && !libraryOpen && job.serial === nextLookup && job.value === searchValue) {
+        showingRecent = false
+        clearResult()
         releaseHeight.after(32)
         candidateQuery = job.value
         candidateParts = data.parts || ({})
@@ -435,11 +440,12 @@ KeyboardPanel {
     holdHeight()
     libraryOpen = false
     searchValue = text
-    showingRecent = false
     candidateIndex = -1
-    candidates = []
     suggestTimer.stop()
+    ++nextLookup
     if (!text.trim()) {
+      candidates = []
+      showingRecent = false
       if (!result.word) clearResult()
       if (!editingHome) restoreDraft()
       if (!result.word && opened) recent()
@@ -447,9 +453,16 @@ KeyboardPanel {
       return
     }
     saveDraft()
-    clearResult()
-    if (!text.includes("|")) suggestTimer.restart()
-    else releaseHeight.after(150)
+    statusKey = ""
+    if (text.includes("|")) {
+      showingRecent = false
+      candidates = []
+      clearResult()
+      releaseHeight.after(150)
+      return
+    }
+    // Leave the current page in place until its replacement is ready.
+    suggestTimer.restart()
   }
 
   function submitSearch(value) {
@@ -460,7 +473,7 @@ KeyboardPanel {
     }
     const at = value.indexOf("|")
     if (at > 0) lookup(value.slice(0, at), true, value.slice(at + 1).trim())
-    else lookup(candidates[candidateIndex] || value, true)
+    else lookup(candidateQuery === value ? candidates[candidateIndex] || value : value, true)
   }
 
   function changeCandidate(delta) {
@@ -481,9 +494,9 @@ KeyboardPanel {
 
   property Timer suggestionTimerObject: Timer {
     id: suggestTimer
-    interval: 110
-    onTriggered: if (panel.opened && panel.search && !panel.libraryOpen)
-      panel.enqueue("suggest", panel.search.text, 0, false)
+    interval: 45
+    onTriggered: if (panel.opened && panel.searchValue && !panel.libraryOpen)
+      panel.enqueue("suggest", panel.searchValue, panel.nextLookup, false)
   }
 
   property Timer idleWorkerTimer: Timer {

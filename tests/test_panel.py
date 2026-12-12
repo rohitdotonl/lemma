@@ -29,6 +29,13 @@ class PanelTest(unittest.TestCase):
     def request(self, action, value="", context=""):
         return client.dispatch(self.engine, action, value, context)
 
+    def test_typing_from_first_letter_does_not_record_visits(self):
+        for prefix in ("f", "fr", "fre", "free", "fre", "f"):
+            reply = self.request("suggest", prefix)
+            self.assertTrue(reply["suggestions"])
+            self.assertTrue(all(w.startswith(prefix) for w in reply["suggestions"]))
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_successful_entries_only(self):
         self.request("lookup", "zzzzzzzzzzzzqx")
         self.assertEqual(self.request("library")["history"], [])
