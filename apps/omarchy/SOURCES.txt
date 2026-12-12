@@ -85,7 +85,7 @@ Sonic by Bill Cox (Apache 2.0), https://github.com/waywardgeek/sonic
 Local packages from Arch Linux ARM. No voice service required.
 Editorial examples and alternate readings were added for selected senses.
 
-Dictionary 3.2 typefaces
+Dictionary typefaces
 EB Garamond and Source Serif 4, variable Latin upright and italic fonts from
 Fontsource, decompressed from WOFF2 for Qt. Both use the SIL Open Font License 1.1.
 See fonts/ebgaramond-LICENSE.txt and fonts/sourceserif4-LICENSE.txt.

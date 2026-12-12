@@ -1,48 +1,92 @@
-# Dictionary 3.2
+# Dictionary
 
-LexCore runs offline and opens two read-only SQLite files. Omarchy provides the panel, history, saved words, selection and audio controls. You can use the same engine in a script without loading the panel, recording history or starting a daemon.
+An English dictionary for the Omarchy bar, by [Rohit Kumar](https://github.com/rohitdotonl).
 
-## Install
+Look up a word without leaving the sentence you’re reading. Select a word in another app, open Dictionary, and follow a chain of definitions with a double-click. When you go back, the panel remembers which meaning you were reading and where you stopped.
 
-Install the companion LexCore project first. In its checkout run `python3 install.py --public` for a new installation. Then run these commands in the Dictionary checkout on Omarchy.
+[LexCore](https://github.com/rohitdotonl/lexcore) handles searches on your computer. Once installed, Dictionary works offline for definitions, suggestions, examples, saved words, and history.
 
-```sh
-python3 install.py
-omarchy-shell shell reloadPlugins
-omarchy-shell lexcore.dictionary open
+## Install or update
+
+Run this in a terminal inside your Omarchy session as your regular user. You’ll need Git, curl, Bash and system Python 3.11 or newer with user packages enabled.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rohitdotonl/dictionary/main/install.sh | bash
 ```
 
-Add Dictionary to the bar using the Omarchy widget settings before invoking it. Existing installations retain their plugin ID. Use the directory name printed by the installer for IPC. The keyboard shortcuts below are suggested bindings and are not installed automatically. The public profile has no Wikimedia recordings or CEFR data. For local speech install eSpeak NG and mpv.
+The [installer](install.sh) downloads both projects from GitHub. On first use, it checks the Open English Wordnet download against a pinned SHA-256 digest and builds about 124 MiB of indexes. It then installs the plugin and adds its book icon to the bar. Run the same command to update. Existing indexes are verified and reused. Updates keep your saved words, search history, existing plugin ID and bar position. Keyboard shortcuts are yours to configure.
 
-Original code is [CC0](LICENSE). The bundled fonts and separately installed data retain [their own terms](LICENSING.md).
+To review the code first, read the script and the Python installers in [Dictionary](install.py) and [LexCore](https://github.com/rohitdotonl/lexcore/blob/main/install.py). For a manual install, install LexCore first, then run `python3 install.py` from this checkout. Run `omarchy-shell shell reloadPlugins` followed by `omarchy-bar put lexcore.dictionary`. On an upgrade use the ID printed at the end of the installation path.
 
-## Try it
+## Find a meaning
 
-With the suggested bindings, open Dictionary with Super+Ctrl+J or look up the current selection with Super+Ctrl+Shift+J. Type a word or phrase and press Enter. To supply context, put a vertical bar between the word and a sentence.
+Click the book icon and type a word or phrase. Use the arrow keys to choose a suggestion and Enter to open it. For a word with several meanings, add a vertical bar and the sentence where you found it.
 
 ```text
 bank | We sat on the river bank.
 bank | I deposited cash at the bank.
-read | I read this book yesterday.
-broke the ice
+give up
 ```
 
-The panel stores only the search term in history. It displays up to three examples per meaning. Expand the entry for word frequency, CEFR level and expressions from the sentence when available. Ctrl+U plays the UK synthetic voice for the primary meaning of the selected part of speech. Ctrl+Shift+U plays the US voice.
+The sentence helps LexCore put the most likely meaning first. Choose a part of speech to switch readings. Expand the entry for other meanings, related words and details where available. Each meaning shows up to three examples.
 
-A normal speaker click tries a local recording first and requests uncached audio from Wikimedia. The local cache holds up to 32 MiB. If a recording is unavailable, clicking again within five seconds opens a regional YouTube search. The command line and Python API never fetch audio during lookup.
+Double-click a word in the reading text to look it up using the surrounding sentence. Follow underlined links with one click. Use **Alt+Left** and **Alt+Right** to retrace your steps. The panel keeps up to 50 entries in memory with their reading positions.
 
-## Reading and navigation
+## Home and Library
 
-The Dictionary panel uses EB Garamond for headwords and grammatical categories, Source Serif 4 for reading, and the native interface font for controls. The bundled fonts load with the plugin. Click the icon within 60 seconds of leaving an entry to resume reading. Otherwise the icon opens Word of the Day above up to five recent searches. Super+Ctrl+J opens this home view directly. It rotates locally with the calendar and only enters history when opened. You can bookmark it directly.
+Reopen from the bar within 60 seconds of closing an entry to resume it. A later opening shows Word of the Day and up to five recent searches. The daily word changes with the local calendar. Previewing or bookmarking it leaves history unchanged.
 
-- Double-click a word in the reading area to look it up with its sentence as context. Existing links still open with one click. The word goes into history and the sentence stays in the panel’s in-memory navigation trail.
-- Alt+Left and Alt+Right restore the previous or next entry, including its part of speech, expanded meanings and scroll position. The trail holds up to 50 entries per panel session.
-- Ctrl+L selects the query. Press Escape or click × to clear it and return to the last definition. Escape on an empty search closes the panel. Click the empty field to see up to five recent searches.
-- Open Library and type in the same field to filter the full History or Saved words list. The filter follows you between tabs. Use the arrow keys and Enter to open a match. Long lists show 60 rows at a time.
-- Click × on a history row to remove all visits for that term. Saved words are independent. Ctrl+D toggles a bookmark.
+Open **Library** to search History or Saved words. Type in the same search box to filter the current list. The filter follows you between tabs. Use **×** beside a history entry to remove all visits for that term. A bookmark survives that action. Remove the bookmark separately if you also want it out of Saved words.
 
-## Development
+| In the panel | Action |
+| --- | --- |
+| Ctrl+L | Select the search text |
+| Ctrl+D | Save or unsave the displayed word |
+| Ctrl+C | Copy the primary definition when no search text is selected |
+| Ctrl+U | Speak the word locally with a British voice |
+| Ctrl+Shift+U | Speak the word locally with an American voice |
+| Esc | Clear a filter or search, return from Library, or close an empty panel |
 
-Dictionary depends on LexCore response version 1 with the study_words and example_forms methods. Install the sibling LexCore project first, then run `python3 install.py` here. This updates only the plugin files. Reload the plugin and verify the live view. See [agent instructions](AGENTS.md) for checks.
+## Pronunciation and coverage
 
-The user library lives under XDG_DATA_HOME at omarchy-dictionary/library.sqlite3. The IPC method for context is `omarchy-shell lexcore.dictionary lookupContext bank 'We sat on the river bank.'`. See [source credits](apps/omarchy/SOURCES.txt).
+The public dataset contains about 126,570 headwords. You’ll see phonetic transcriptions where available. Install eSpeak NG and mpv for local synthesized speech. The voice shortcuts work without an internet connection.
+
+The public dataset has no recorded audio. A first click on a speaker with no usable recording displays a message. A second click on the same speaker within five seconds opens a YouTube search for the word and the selected British or American pronunciation.
+
+Existing enriched installations may also have Wikimedia recordings, word frequencies, CEFR levels, additional idioms and more examples. The installer preserves those databases. The [data guide](https://github.com/rohitdotonl/lexcore#data-and-coverage) explains the differences.
+
+## Optional keyboard shortcuts
+
+A plugin ID is the name Omarchy uses to find a widget. Fresh installs use `lexcore.dictionary`. If you already had Dictionary, substitute your existing ID in these examples. On Omarchy setups using Lua, add the bindings to the user bindings file if the keys are available.
+
+```lua
+o.bind("SUPER + CTRL + J", "Dictionary", { panel = "lexcore.dictionary" })
+o.bind("SUPER + CTRL + SHIFT + J", "Look up selected word", "omarchy-shell lexcore.dictionary selection")
+```
+
+The first shortcut toggles the panel and opens it at Home. The second reads your current Wayland primary selection using wl-paste and looks it up. You can also open the panel and submit context from another program.
+
+```sh
+omarchy-shell lexcore.dictionary open
+omarchy-shell lexcore.dictionary lookupContext bank 'We sat on the river bank.'
+```
+
+## Privacy
+
+Dictionary has no account, analytics or cloud sync. Searches run locally. The app stores its library in `$XDG_DATA_HOME/omarchy-dictionary/library.sqlite3`, normally `~/.local/share/omarchy-dictionary/library.sqlite3`. The file is ordinary SQLite. Anyone with access to it can read the entries.
+
+- **Typing and searching.** Typing a prefix such as `aff` for suggestions saves nothing. Submit `affec` and the spelling you entered can appear in History even when there’s no entry. Opening a suggestion, following a link or looking up selected text also records a visit. Going back and forward does not add visits.
+- **What stays on disk.** Each visit stores the normalized search term and time. Repeated searches appear once in the list, ordered by the latest visit. There’s no automatic expiry. Bookmarks store a word and the time it was saved.
+- **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence in memory for navigation. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
+- **Network requests.** Installation and updates contact GitHub. The initial data build contacts en-word.net. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
+- **External search.** Only the second speaker click described above sends a pronunciation query to YouTube through your default browser. The query includes the word and accent. Your browser and YouTube may retain it.
+
+## Troubleshooting
+
+If the icon is missing, run `omarchy-shell shell reloadPlugins` and `omarchy-bar put lexcore.dictionary` with your installed ID. If no entries load, try `/usr/bin/python3 -m lexcore lookup dictionary --limit 1` in a terminal. A working lookup confirms the engine can find its indexes. For a checksum error, keep the existing data and investigate the mismatch before replacing any files.
+
+## Development and reuse
+
+Run `python3 -m unittest discover -s tests` with LexCore installed and `node --test tests/*.js` for the navigation and reading helpers. See [maintenance notes](AGENTS.md) for isolated testing.
+
+Original code is dedicated under [CC0](LICENSE). The [font licenses and dictionary credits](LICENSING.md) remain in effect for third-party material. See [source credits](apps/omarchy/SOURCES.txt) for contributors.
