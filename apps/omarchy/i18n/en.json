@@ -31,6 +31,7 @@
   "error": "Could not read the dictionary.",
   "loading": "Looking up…",
   "suggestions": "Suggestions",
+  "noSuggestions": "No suggestions. Press Enter to check the spelling.",
   "pos.noun": "Noun",
   "pos.verb": "Verb",
   "pos.adj": "Adjective",

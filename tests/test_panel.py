@@ -36,6 +36,14 @@ class PanelTest(unittest.TestCase):
             self.assertTrue(all(w.startswith(prefix) for w in reply["suggestions"]))
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_backspacing_after_no_match(self):
+        original = self.request("suggest", "affect")
+        self.assertIn("affect", original["suggestions"])
+        for prefix in ("affectz", "affectzz", "affectz"):
+            self.assertEqual(self.request("suggest", prefix)["suggestions"], [])
+        self.assertEqual(self.request("suggest", "affect"), original)
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_successful_entries_only(self):
         self.request("lookup", "zzzzzzzzzzzzqx")
         self.assertEqual(self.request("library")["history"], [])

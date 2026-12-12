@@ -34,6 +34,8 @@ KeyboardPanel {
     const query = libraryFilter.trim().toLocaleLowerCase()
     return query ? all.filter(w => w.toLocaleLowerCase().includes(query)) : all
   }
+  readonly property bool browsingSuggestions: !libraryOpen && !showingRecent && !result.query
+    && !statusKey && !!searchValue.trim() && !searchValue.includes("|")
   readonly property var choices: libraryOpen ? libraryWords : candidates
   property var draftEntry: null
   property bool editingHome: false
@@ -1395,7 +1397,10 @@ KeyboardPanel {
       readonly property real viewportLimit: expandingEntry ? availableViewportHeight
         : Math.min(Style.space(560), availableViewportHeight)
       Layout.fillWidth: true
-      Layout.preferredHeight: Math.min(contentHeight, viewportLimit)
+      // Reserve the normal eight-row suggestions viewport even when only a
+      // few words match. Editing must not repeatedly resize the popup.
+      Layout.preferredHeight: Math.min(viewportLimit, panel.browsingSuggestions
+        ? Math.max(contentHeight, Style.space(338)) : contentHeight)
       visible: contentHeight > 0
       contentWidth: width
       contentHeight: results.implicitHeight
@@ -1510,13 +1515,15 @@ KeyboardPanel {
             font.pixelSize: panel.headingSize
             font.weight: Font.Bold
           }
-          // Reserve the bold width so keyboard navigation never shifts the labels.
+          // Keep the grammar column steady for ordinary prefixes. Long terms can
+          // still take more space when needed.
           readonly property real columnWidth: Math.min(width * 0.64,
-            Math.ceil(panel.candidates.reduce((w, term) => Math.max(w, wordMetrics.advanceWidth(term)), 0)) + Style.space(2))
+            Math.max(panel.browsingSuggestions ? width * 0.40 : 0,
+              Math.ceil(panel.candidates.reduce((w, term) => Math.max(w, wordMetrics.advanceWidth(term)), 0)) + Style.space(2)))
           Layout.fillWidth: true
           Layout.leftMargin: panel.inset
           Layout.rightMargin: panel.inset
-          visible: panel.libraryOpen || panel.candidates.length > 0
+          visible: panel.libraryOpen || panel.browsingSuggestions || panel.candidates.length > 0
           enabled: panel.libraryOpen || panel.candidateQuery === panel.searchValue
           spacing: Style.space(1)
           SectionHeading {
@@ -1531,6 +1538,14 @@ KeyboardPanel {
             visible: panel.libraryOpen && panel.libraryData[panel.libraryView] !== undefined && panel.libraryWords.length === 0
             text: strings.t(panel.libraryFilter.trim() ? "filterEmpty"
               : panel.libraryView === "history" && !panel.historyEnabled ? "historyDisabled" : panel.libraryView + ".empty")
+            font.family: panel.bookFont
+            color: panel.subdued
+          }
+          Label {
+            Layout.fillWidth: true
+            visible: panel.browsingSuggestions && !panel.candidates.length
+            text: strings.t("noSuggestions")
+            lookupEnabled: false
             font.family: panel.bookFont
             color: panel.subdued
           }
@@ -1631,7 +1646,7 @@ KeyboardPanel {
           }
           Label {
             Layout.topMargin: Style.space(8)
-            visible: !panel.libraryOpen && !panel.showingRecent
+            visible: !panel.libraryOpen && !panel.showingRecent && panel.candidates.length > 0
             Layout.fillWidth: true
             text: strings.t("guide")
             font.pixelSize: Style.space(11)
