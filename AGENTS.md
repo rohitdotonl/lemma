@@ -2,6 +2,7 @@
 
 This repository owns the Omarchy interface and private user library. The sibling lexcore repository owns the Python engine, database schema and data builders. Use public LexCore methods. Keep engine SQL out of the app.
 
+- Review README.md with each change. Update it in the same commit when plugin features, controls, shortcuts, navigation, settings, installation or privacy change. Check the sibling project’s README when a change affects both the plugin and the engine.
 - Edit apps/omarchy, never just the deployed copy. DictionaryPanel.qml binds the UI, Navigation.js holds navigation decisions, Reading.js handles escaped text, and AudioFallback.qml manages two-step YouTube search.
 - client.py handles JSON lines and selection. daily.py chooses readings. library.py owns writes. Only successful lookups upsert the resolved key and timestamp. Keep bookmarks separate and context out of history. Revisit, previews and suggestions must leave history unchanged.
 - Preserve the print typography, monochrome controls except flags, bulleted examples and pronunciation last. The icon resumes within 60 seconds. The keyboard shortcut opens home.

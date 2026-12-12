@@ -24,7 +24,9 @@ To review the code first, read the script and the Python installers in [Dictiona
 
 ## Find a meaning
 
-Click the book icon and type a word or phrase. Use the arrow keys to choose a suggestion and Enter to open it. For a word with several meanings, add a vertical bar and the sentence where you found it.
+Click the book icon and start typing. Suggestions appear from the first letter, with parts of speech beside each word. Type more letters to narrow the list. Use **↑** and **↓** to choose a suggestion and **Enter** to open it. If the list is empty, press **Enter** to check the spelling.
+
+For a word with several meanings, add a vertical bar and the sentence where you found it.
 
 ```text
 bank | We sat on the river bank.
@@ -38,7 +40,7 @@ Double-click a word in the reading text to look it up using the surrounding sent
 
 ## Home and Library
 
-Reopen from the bar within 60 seconds of closing an entry to resume it. A later opening shows Word of the Day and up to three recent searches. The daily word changes with the local calendar. Previewing or bookmarking it leaves history unchanged.
+Home shows Word of the Day and up to three recent searches. With history on, reopening from the bar within 60 seconds of closing an entry takes you back to it. With history off, reopening takes you straight to Home. The daily word changes with the local calendar. Previewing or bookmarking it leaves history unchanged.
 
 Open **Library** to search History or Saved words. Type in the same search box to filter the current list. The filter follows you between tabs. Use **×** beside a history entry to forget that word. A bookmark survives that action. Remove the bookmark separately if you also want it out of Saved words.
 
