@@ -230,6 +230,8 @@ KeyboardPanel {
   contentWidth: fittedContentWidth(Style.space(455))
   // Keep the last frame's height through transient empty search layouts.
   // KeyboardPanel owns the single resize to the finished viewport.
+  // Home and its suggestions share one viewport for the whole typing session.
+  property real homeViewport: 0
   property int heldHeight: 0
   property Timer releaseHeight: Timer {
     function after(ms) { interval = ms; restart() }
@@ -296,6 +298,7 @@ KeyboardPanel {
     else remember()
     showingRecent = false
     editingHome = false
+    homeViewport = 0
     holdHeight()
     openPanel()
     libraryOpen = false
@@ -386,8 +389,10 @@ KeyboardPanel {
       }
     } else if (job.action === "suggest") {
       if (opened && !libraryOpen && job.serial === nextLookup && job.value === searchValue) {
+        const fromHome = showingRecent
         showingRecent = false
         clearResult()
+        if (fromHome && loadedContent) loadedContent.fadeSuggestions()
         releaseHeight.after(32)
         candidateQuery = job.value
         candidateParts = data.parts || ({})
@@ -419,8 +424,8 @@ KeyboardPanel {
       if (job.action === "clearHistory") {
         libraryFilter = ""
         resetReading()
-      } else if (showingRecent) {
-        candidates = historyEnabled ? data.history.slice(0, 5) : []
+      } else if (showingRecent && !historyEnabled) {
+        candidates = []
       }
       if (!opened && !historyEnabled) resetReading()
       if (opened && showingRecent && !libraryOpen) recent()
@@ -439,6 +444,8 @@ KeyboardPanel {
   }
 
   function suggest(text) {
+    if (showingRecent && !libraryOpen && loadedContent && !searchValue && text.trim())
+      homeViewport = loadedContent.viewportHeight
     holdHeight()
     libraryOpen = false
     searchValue = text
@@ -1154,6 +1161,18 @@ KeyboardPanel {
 
     property alias searchField: field
     property alias offset: scroll.contentY
+    readonly property real viewportHeight: scroll.height
+    function fadeSuggestions() {
+      if (panel.opened && !Style.reduceMotion) suggestionFade.restart()
+    }
+    NumberAnimation {
+      id: suggestionFade
+      target: wordList
+      property: "opacity"
+      from: 0.55
+      to: 1
+      duration: Style.duration(110)
+    }
     function restoreOffset(value) {
       restoreTimer.value = value || 0
       restoreTimer.restart()
@@ -1397,10 +1416,11 @@ KeyboardPanel {
       readonly property real viewportLimit: expandingEntry ? availableViewportHeight
         : Math.min(Style.space(560), availableViewportHeight)
       Layout.fillWidth: true
-      // Reserve the normal eight-row suggestions viewport even when only a
-      // few words match. Editing must not repeatedly resize the popup.
-      Layout.preferredHeight: Math.min(viewportLimit, panel.browsingSuggestions
-        ? Math.max(contentHeight, Style.space(338)) : contentHeight)
+      readonly property real suggestionHeight: Style.space(338)
+      readonly property bool home: panel.showingRecent && !panel.libraryOpen
+      Layout.preferredHeight: Math.min(viewportLimit, Math.max(contentHeight,
+        panel.browsingSuggestions ? Math.max(panel.homeViewport, suggestionHeight)
+        : home ? suggestionHeight : 0))
       visible: contentHeight > 0
       contentWidth: width
       contentHeight: results.implicitHeight

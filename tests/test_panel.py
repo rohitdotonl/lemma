@@ -84,8 +84,9 @@ class PanelTest(unittest.TestCase):
         for word in ["affect", "free", "walk", "run", "give", "read", "bank", "free"]:
             self.request("lookup", word)
         self.request("save", "free")
-        self.assertEqual(self.request("recent")["history"], ["free", "bank", "read", "give", "run"])
+        self.assertEqual(self.request("recent")["history"], ["free", "bank", "read"])
         before = self.request("library")
+        self.assertEqual(len(before["history"]), 7)
         result = self.request("revisit", "bank", "We sat on the river bank.")
         self.assertIn("water", result["groups"][0]["senses"][0]["definition"])
         self.assertEqual(before, self.request("library"))
@@ -93,7 +94,7 @@ class PanelTest(unittest.TestCase):
         after = self.request("library")
         self.assertNotIn("free", after["history"])
         self.assertIn("free", after["saved"])
-        self.assertEqual(self.request("recent")["history"][0], "bank")
+        self.assertEqual(self.request("recent")["history"], ["bank", "read", "give"])
         self.assertIn("noun", self.request("recent")["parts"]["bank"])
 
     def test_daily_entry(self):

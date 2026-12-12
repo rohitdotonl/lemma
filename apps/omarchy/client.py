@@ -56,7 +56,7 @@ def dispatch(engine, action, argument="", context=""):
         daily = daily_entry(engine, date.today())
         with library.connect(engine) as db:
             enabled = library.history_enabled(db)
-            history = library.history(db, 5) if enabled else []
+            history = library.history(db, 3) if enabled else []
             if daily:
                 daily["saved"] = library.saved(db, daily["key"])
         return {
