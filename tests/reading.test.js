@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict')
+const {readFileSync} = require('node:fs')
+const vm = require('node:vm')
+const path = require('node:path')
+const reading = {}
+vm.runInNewContext(readFileSync(path.join(__dirname,'../apps/omarchy/Reading.js'),'utf8'), reading)
+assert.equal(reading.prefix('Affected', 'aff'), '<b>Aff</b>ected')
+assert.equal(reading.prefix('effect', 'aff'), 'effect')
+assert.equal(reading.example('Affected <a> & effects.', [['affect','affected']]), '<b>Affected</b> &lt;a&gt; &amp; effects.')
+assert.equal(reading.example('He gave up coffee.', [['give','gave'],['up']]), 'He <b>gave up</b> coffee.')
+assert.equal(reading.example('She gave a talk.', [['give','gave'],['up']]), 'She gave a talk.')
+const text = 'I left. We sat on the river bank. We ate.'
+const hit = reading.at(text, text.indexOf('bank')+3)
+assert.equal(hit.word, 'bank')
+assert.equal(hit.context, 'We sat on the river bank')
+assert.equal(reading.at(text, 1), null)
+assert.equal(reading.at("don't",2).word, "don't")
+assert.equal(reading.at("self-aware",6).word, "self-aware")

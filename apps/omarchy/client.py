@@ -1,0 +1,121 @@
+import json
+from datetime import date
+import os
+import selectors
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+
+from lexcore import LexCore, normalized
+from lexcore.audio import play_recording, speak
+
+if __package__:
+    from . import library
+    from .daily import daily_entry
+else:  # Quickshell starts this file directly.
+    import library
+    from daily import daily_entry
+
+
+def selection():
+    try:
+        with subprocess.Popen(
+            ["wl-paste", "--primary", "--no-newline", "--type", "text"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        ) as child:
+            value = b""
+            deadline = time.monotonic() + 0.8
+            try:
+                with selectors.DefaultSelector() as ready:
+                    ready.register(child.stdout, selectors.EVENT_READ)
+                    while len(value) <= 512 and ready.select(
+                        max(0, deadline - time.monotonic())
+                    ):
+                        chunk = os.read(child.stdout.fileno(), 513 - len(value))
+                        if not chunk:
+                            return normalized(value.decode("utf-8", "strict"))
+                        value += chunk
+            finally:
+                if child.poll() is None:
+                    child.kill()
+        return ""
+    except (FileNotFoundError, UnicodeDecodeError):
+        return ""
+
+
+def dispatch(engine, action, argument="", context=""):
+    if action == "selection":
+        return {"selection": selection()}
+    if action == "suggest":
+        return engine.suggest(argument)
+    key = normalized(argument)
+    if action == "recent":
+        daily = daily_entry(engine, date.today())
+        with library.connect() as db:
+            history = library.history(db, 5)
+            if daily:
+                daily["saved"] = library.saved(db, daily["key"])
+        return {
+            "daily": daily,
+            "history": history,
+            "parts": {word: engine.analyze(word)["parts"][:3] for word in history},
+        }
+    if action == "library":
+        with library.connect() as db:
+            return library.contents(db)
+    if not key:
+        return {"invalid": True}
+    if action in ("forget", "save", "remove"):
+        with library.connect() as db:
+            return library.update(db, action, key)
+    if action not in ("lookup", "revisit"):
+        return {"invalid": True}
+
+    result = engine.lookup(key, context=context, example_limit=3)
+    if result.get("key"):
+        result["exampleForms"] = engine.example_forms(result)
+    result["audio"] = bool(shutil.which("mpv"))
+    with library.connect() as db:
+        if action == "lookup":
+            library.record(db, key)
+        result["saved"] = library.saved(db, result.get("key"))
+    return result
+
+
+def main(args):
+    if not args:
+        return 2
+    if args[0] == "play":
+        if len(args) != 2:
+            return 2
+        return int(not play_recording(args[1]))
+    if args[0] == "speak":
+        if len(args) not in (3, 4) or not normalized(args[1]) or args[2] not in ("UK", "US"):
+            return 2
+        return int(not speak(*args[1:]))
+    with LexCore() as engine:
+        if args == ["serve"]:
+            for line in sys.stdin:
+                try:
+                    job = json.loads(line)
+                    if not isinstance(job, dict) or not isinstance(job.get("action"), str):
+                        raise ValueError("Expected an action")
+                    result = dispatch(
+                        engine,
+                        job["action"],
+                        job.get("value", ""),
+                        job.get("context", ""),
+                    )
+                except (ValueError, TypeError, KeyError, sqlite3.Error, OSError, RecursionError):
+                    result = {"error": True}
+                print(json.dumps(result), flush=True)
+        else:
+            print(json.dumps(dispatch(engine, *args)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

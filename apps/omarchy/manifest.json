@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "lexcore.dictionary",
+  "name": "Dictionary",
+  "version": "3.2.0",
+  "author": "Dictionary contributors",
+  "description": "Offline English dictionary powered by LexCore",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Dictionary",
+    "description": "Look up English words and phrases",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

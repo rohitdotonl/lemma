@@ -1,0 +1,67 @@
+Public profile: Open English Wordnet 2026, CC BY 4.0.
+https://en-word.net/  https://creativecommons.org/licenses/by/4.0/
+Adapted into compressed SQLite indexes with normalized text and links.
+
+Optional enriched profile credits follow.
+
+Dictionary data adapted from English Wiktionary contributors, downloaded as a
+Kaikki.org/Wiktextract export and indexed for offline lookup.
+https://kaikki.org/dictionary/English/
+Original entry and contributions: https://en.wiktionary.org/wiki/WORD?action=history
+Adapted dictionary data: Creative Commons Attribution-ShareAlike 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Regional recordings are hosted by Wikimedia Commons. The plugin requests the
+recording on flag press and plays it with mpv using a bounded 32 MiB local cache.
+Entries without a recording preserve their written phonetic transcription.
+
+Supplemental data and changes, 12 December 2026
+The local index uses lossless zlib compression per record. Example selection,
+meaning order, shortened readings and links have been adapted for this plugin.
+
+Simple English Wiktionary contributors via Kaikki / Wiktextract
+https://kaikki.org/simplewiktionary/English/
+https://simple.wiktionary.org/wiki/WORD?action=history
+Selected definitions, phrases and examples adapted under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Open English Wordnet 2026, Open English Wordnet Community
+https://en-word.net/downloads
+Derived from Princeton WordNet. Adapted glosses, examples, multiword entries
+and derivational relations. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+John P. McCrae et al. English WordNet 2019 – An Open-Source WordNet for English.
+https://aclanthology.org/2019.gwc-1.31/
+
+Tatoeba contributors, English sentences, CC0 export
+https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2
+https://creativecommons.org/publicdomain/zero/1.0/
+
+EnglishCue (2026), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+English idioms dataset https://englishcue.app/datasets/english-idioms
+English collocations dataset https://englishcue.app/datasets/english-collocations
+English phrasal verbs dataset https://englishcue.app/datasets/english-phrasal-verbs
+Commonly confused English words dataset https://englishcue.app/datasets/commonly-confused-english-words
+Adapted entries, example formatting and paired usage notes.
+
+Optional enriched build
+See LICENSING.md for the source terms and references.
+English Zipf frequencies adapted from wordfreq by Robyn Speer and contributors,
+https://github.com/rspeer/wordfreq (data CC BY-SA 4.0).
+The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of
+Foreign Studies. Retrieved from http://www.cefr-j.org/download.html on 1/20/2020
+by Open Language Profiles. Octanove Vocabulary Profile C1/C2 v1.0, CC BY-SA 4.0.
+https://github.com/openlanguageprofiles/olp-en-cefrj
+IPA dictionaries by open-dict-data contributors, https://github.com/open-dict-data/ipa-dict
+English US via cmudict-ipa by lingz (MIT), UK via ipacards by leoboiko (GPL 3.0).
+Princeton WordNet 3.0 sense usage and exceptions via NLTK wordnet.zip.
+Copyright 2006 by Princeton University. See sources/wordnet.txt for license.
+Local speech from eSpeak NG, https://github.com/espeak-ng/espeak-ng
+with pcaudiolib and libsonic, from Arch Linux ARM. No voice service required.
+Editorial examples and alternate readings were added for selected senses.
+
+Dictionary 3.2 typefaces
+EB Garamond and Source Serif 4, variable Latin upright and italic fonts from
+Fontsource, decompressed from WOFF2 for Qt. Both use the SIL Open Font License 1.1.
+See fonts/ebgaramond-LICENSE.txt and fonts/sourceserif4-LICENSE.txt.
+https://fontsource.org/fonts/eb-garamond
+https://fontsource.org/fonts/source-serif-4
