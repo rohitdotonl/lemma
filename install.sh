@@ -3,6 +3,11 @@
 install_dictionary() (
     set -euo pipefail
     if (( EUID == 0 )); then echo "Run as your regular user." >&2; exit 1; fi
+    mode=${1:---auto}
+    case "$mode" in
+        --auto|--full|--compact) ;;
+        *) echo "Use --full or --compact" >&2; exit 2 ;;
+    esac
     unset PYTHONPATH PYTHONHOME DICTIONARY_DATA
     /usr/bin/python3 -c 'import sys, site; sys.exit(0 if sys.version_info >= (3,11) and site.ENABLE_USER_SITE else "System Python 3.11+ with user packages is required.")'
     omarchy-shell shell ping >/dev/null || { echo "Run this inside Omarchy." >&2; exit 1; }
@@ -13,7 +18,7 @@ install_dictionary() (
         git clone --quiet --depth 1 --branch main "https://github.com/rohitdotonl/$repo.git" "$work/$repo"
     done
     omarchy-plugin-validate "$work/dictionary/apps/omarchy"
-    /usr/bin/python3 "$work/lexcore/install.py" --auto
+    /usr/bin/python3 "$work/lexcore/install.py" "$mode"
     target=$(/usr/bin/python3 "$work/dictionary/install.py")
     omarchy-plugin-validate "$target"
     id=${target##*/}
@@ -30,4 +35,4 @@ install_dictionary() (
     echo "Files installed. Retry placement with omarchy-bar put $id" >&2
     exit 1
 )
-install_dictionary
+install_dictionary "$@"

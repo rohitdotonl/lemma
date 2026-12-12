@@ -54,7 +54,7 @@ def dispatch(engine, action, argument="", context=""):
     key = normalized(argument)
     if action == "recent":
         daily = daily_entry(engine, date.today())
-        with library.connect() as db:
+        with library.connect(engine) as db:
             history = library.history(db, 5)
             if daily:
                 daily["saved"] = library.saved(db, daily["key"])
@@ -64,12 +64,12 @@ def dispatch(engine, action, argument="", context=""):
             "parts": {word: engine.analyze(word)["parts"][:3] for word in history},
         }
     if action == "library":
-        with library.connect() as db:
+        with library.connect(engine) as db:
             return library.contents(db)
     if not key:
         return {"invalid": True}
     if action in ("forget", "save", "remove"):
-        with library.connect() as db:
+        with library.connect(engine) as db:
             return library.update(db, action, key)
     if action not in ("lookup", "revisit"):
         return {"invalid": True}
@@ -78,9 +78,9 @@ def dispatch(engine, action, argument="", context=""):
     if result.get("key"):
         result["exampleForms"] = engine.example_forms(result)
     result["audio"] = bool(shutil.which("mpv"))
-    with library.connect() as db:
-        if action == "lookup":
-            library.record(db, key)
+    with library.connect(engine) as db:
+        if action == "lookup" and result.get("key") and result.get("groups"):
+            library.record(db, result["key"])
         result["saved"] = library.saved(db, result.get("key"))
     return result
 

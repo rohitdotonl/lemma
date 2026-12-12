@@ -14,7 +14,11 @@ Run this in a terminal inside your Omarchy session as your regular user. You’l
 curl -fsSL https://raw.githubusercontent.com/rohitdotonl/dictionary/main/install.sh | bash
 ```
 
-The [installer](install.sh) downloads both projects from GitHub. On first use, it checks the Open English Wordnet download against a pinned SHA-256 digest and builds about 124 MiB of indexes. It then installs the plugin and adds its book icon to the bar. Run the same command to update. Existing indexes are verified and reused. Updates keep your saved words, search history, existing plugin ID and bar position. Keyboard shortcuts are yours to configure.
+The [installer](install.sh) downloads Dictionary and LexCore from GitHub, builds the indexes on your computer and adds the book icon to your bar. Updates preserve your plugin ID, bar position and bookmarks.
+
+A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The finished indexes use about 768 MB. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
+
+Run the same command to update the code and verify your existing indexes. To upgrade an older compact installation, replace `| bash` with `| bash -s -- --full` in the command above. For a smaller first install, use `| bash -s -- --compact` for Open English Wordnet alone (about 124 MiB).
 
 To review the code first, read the script and the Python installers in [Dictionary](install.py) and [LexCore](https://github.com/rohitdotonl/lexcore/blob/main/install.py). For a manual install, install LexCore first, then run `python3 install.py` from this checkout. Run `omarchy-shell shell reloadPlugins` followed by `omarchy-bar put lexcore.dictionary`. On an upgrade use the ID printed at the end of the installation path.
 
@@ -36,7 +40,7 @@ Double-click a word in the reading text to look it up using the surrounding sent
 
 Reopen from the bar within 60 seconds of closing an entry to resume it. A later opening shows Word of the Day and up to five recent searches. The daily word changes with the local calendar. Previewing or bookmarking it leaves history unchanged.
 
-Open **Library** to search History or Saved words. Type in the same search box to filter the current list. The filter follows you between tabs. Use **×** beside a history entry to remove all visits for that term. A bookmark survives that action. Remove the bookmark separately if you also want it out of Saved words.
+Open **Library** to search History or Saved words. Type in the same search box to filter the current list. The filter follows you between tabs. Use **×** beside a history entry to forget that word. A bookmark survives that action. Remove the bookmark separately if you also want it out of Saved words.
 
 | In the panel | Action |
 | --- | --- |
@@ -49,11 +53,11 @@ Open **Library** to search History or Saved words. Type in the same search box t
 
 ## Pronunciation and coverage
 
-The public dataset contains about 126,570 headwords. You’ll see phonetic transcriptions where available. Install eSpeak NG and mpv for local synthesized speech. The voice shortcuts work without an internet connection.
+The full dictionary includes over 1.37 million words and expressions. Entries can include UK and US transcriptions, recordings, idioms, word frequencies and proficiency levels. The [data guide](https://github.com/rohitdotonl/lexcore#data-and-coverage) compares both editions.
 
-The public dataset has no recorded audio. A first click on a speaker with no usable recording displays a message. A second click on the same speaker within five seconds opens a YouTube search for the word and the selected British or American pronunciation.
+Install mpv to play Wikimedia recordings. For offline synthesized speech, install eSpeak NG and mpv. The compact edition has phonetic text where available and no recording links.
 
-Existing enriched installations may also have Wikimedia recordings, word frequencies, CEFR levels, additional idioms and more examples. The installer preserves those databases. The [data guide](https://github.com/rohitdotonl/lexcore#data-and-coverage) explains the differences.
+If a recording is unavailable, the first click shows a message. A second click on the same speaker within five seconds opens a YouTube search for the word and the selected British or American pronunciation.
 
 ## Optional keyboard shortcuts
 
@@ -75,10 +79,11 @@ omarchy-shell lexcore.dictionary lookupContext bank 'We sat on the river bank.'
 
 Dictionary has no account, analytics or cloud sync. Searches run locally. The app stores its library in `$XDG_DATA_HOME/omarchy-dictionary/library.sqlite3`, normally `~/.local/share/omarchy-dictionary/library.sqlite3`. The file is ordinary SQLite. Anyone with access to it can read the entries.
 
-- **Typing and searching.** Typing a prefix such as `aff` for suggestions saves nothing. Submit `affec` and the spelling you entered can appear in History even when there’s no entry. Opening a suggestion, following a link or looking up selected text also records a visit. Going back and forward does not add visits.
-- **What stays on disk.** Each visit stores the normalized search term and time. Repeated searches appear once in the list, ordered by the latest visit. There’s no automatic expiry. Bookmarks store a word and the time it was saved.
+- **Successful lookups only.** Typing suggestions, searching for a word with no result, previewing the daily word and going back or forward leave history alone. Opening a definition from a search, link or selection records the entry it opens.
+- **One timestamp per word.** Look up *bank* three times and History keeps one row with the latest time. A spelling correction uses the corrected word. When upgrading, Dictionary resolves your previous searches against the installed dictionary, drops misses and merges duplicates. Bookmarks keep their own dates.
+- **Retention.** History and bookmarks stay on this device until you remove them. Home shows the five most recent words. Forgetting a word in History keeps its bookmark, and removing a bookmark keeps the history entry.
 - **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence in memory for navigation. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
-- **Network requests.** Installation and updates contact GitHub. The initial data build contacts en-word.net. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
+- **Network requests.** Installation and updates contact GitHub. The full build also contacts Kaikki, en-word.net, Tatoeba, EnglishCue and GitHub’s raw file service. The compact build only needs en-word.net for its data. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
 - **External search.** Only the second speaker click described above sends a pronunciation query to YouTube through your default browser. The query includes the word and accent. Your browser and YouTube may retain it.
 
 ## Troubleshooting

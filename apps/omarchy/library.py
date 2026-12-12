@@ -13,7 +13,7 @@ def library_path():
 
 
 @contextmanager
-def connect():
+def connect(engine=None):
     path = library_path()
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not path.exists():
@@ -23,16 +23,34 @@ def connect():
             CREATE TABLE IF NOT EXISTS history (
                 id INTEGER PRIMARY KEY, query TEXT NOT NULL, looked_up INTEGER NOT NULL
             );
-            CREATE INDEX IF NOT EXISTS history_query ON history(query);
             CREATE TABLE IF NOT EXISTS saved (word TEXT PRIMARY KEY, saved_at INTEGER NOT NULL);
         """)
+        if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+                migrate(db, engine)
         yield db
+
+
+def migrate(db, engine):
+    """Resolve old search strings once, retaining the newest time per entry."""
+    latest = {}
+    for query, timestamp in db.execute("SELECT query, max(looked_up) FROM history GROUP BY query"):
+        result = engine.lookup(query, limit=1, example_limit=0)
+        if result.get("key") and result.get("groups"):
+            key = result["key"]
+            latest[key] = max(timestamp, latest.get(key, timestamp))
+    db.execute("DELETE FROM history")
+    db.execute("DROP INDEX IF EXISTS history_query")
+    db.execute("CREATE UNIQUE INDEX history_word ON history(query)")
+    db.executemany("INSERT INTO history(query, looked_up) VALUES (?, ?)", latest.items())
+    db.execute("PRAGMA user_version=1")
 
 
 def history(db, limit=-1):
     rows = db.execute(
-        "SELECT query FROM history GROUP BY query "
-        "ORDER BY max(looked_up) DESC, max(id) DESC LIMIT ?", (limit,)
+        "SELECT query FROM history "
+        "ORDER BY looked_up DESC, id DESC LIMIT ?", (limit,)
     )
     return [row[0] for row in rows]
 
@@ -47,7 +65,11 @@ def saved(db, key):
 
 
 def record(db, key):
-    db.execute("INSERT INTO history(query, looked_up) VALUES (?, ?)", (key, time.time_ns()))
+    db.execute(
+        "INSERT INTO history(query, looked_up) VALUES (?, ?) "
+        "ON CONFLICT(query) DO UPDATE SET looked_up=excluded.looked_up",
+        (key, time.time_ns()),
+    )
 
 
 def update(db, action, key):

@@ -3,7 +3,7 @@
 This repository owns the Omarchy interface and private user library. The sibling lexcore repository owns the Python engine, database schema and data builders. Use public LexCore methods. Keep engine SQL out of the app.
 
 - Edit apps/omarchy, never just the deployed copy. DictionaryPanel.qml binds the UI, Navigation.js holds navigation decisions, Reading.js handles escaped text, and AudioFallback.qml manages two-step YouTube search.
-- client.py handles JSON lines and selection. daily.py chooses readings. library.py owns writes. Keep context out of history. Revisit, previews and suggestions must leave history unchanged.
+- client.py handles JSON lines and selection. daily.py chooses readings. library.py owns writes. Only successful lookups upsert the resolved key and timestamp. Keep bookmarks separate and context out of history. Revisit, previews and suggestions must leave history unchanged.
 - Preserve the print typography, monochrome controls except flags, bulleted examples and pronunciation last. The icon resumes within 60 seconds. The keyboard shortcut opens home.
 - Changing HOME alone can still target the real library. Use tests/test_panel.py for write tests. For manual runs explicitly set XDG_DATA_HOME to a fresh temporary directory, assert its resolved path before any writes, and set DICTIONARY_DATA to the real read-only data directory. Never commit user data, recordings or captures.
 - Run the commands below from this repo. Omit the PYTHONPATH override to test against installed LexCore. Node runs the same JavaScript helpers imported by QML.

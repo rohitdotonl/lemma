@@ -9,7 +9,7 @@ for English. https://aclanthology.org/2019.gwc-1.31/
 https://en-word.net/  https://creativecommons.org/licenses/by/4.0/
 Adapted into compressed SQLite indexes with normalized text and links.
 
-Additional credits for the optional enriched profile
+Additional credits for the enriched profile
 
 Dictionary data adapted from English Wiktionary contributors, downloaded as a
 Kaikki.org/Wiktextract export and indexed for offline lookup.
@@ -53,7 +53,7 @@ English phrasal verbs dataset https://englishcue.app/datasets/english-phrasal-ve
 Commonly confused English words dataset https://englishcue.app/datasets/commonly-confused-english-words
 Adapted entries, example formatting and paired usage notes.
 
-Optional enriched build
+Enriched build
 See the LexCore repository for full terms and third-party notices.
 English Zipf frequencies adapted from wordfreq by Robyn Speer and contributors,
 https://github.com/rspeer/wordfreq (data CC BY-SA 4.0).
@@ -82,7 +82,7 @@ Local speech from eSpeak NG, https://github.com/espeak-ng/espeak-ng
 eSpeak NG and Portable C Audio Library contributors (GPL 3.0 or later)
 https://github.com/espeak-ng/pcaudiolib
 Sonic by Bill Cox (Apache 2.0), https://github.com/waywardgeek/sonic
-Local packages from Arch Linux ARM. No voice service required.
+Legacy local packages from Arch Linux ARM. New builds use system voices. No voice service required.
 Editorial examples and alternate readings were added for selected senses.
 
 Dictionary typefaces

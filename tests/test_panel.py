@@ -1,6 +1,7 @@
 """Run the panel adapter against a disposable user library."""
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +28,42 @@ class PanelTest(unittest.TestCase):
 
     def request(self, action, value="", context=""):
         return client.dispatch(self.engine, action, value, context)
+
+    def test_successful_entries_only(self):
+        self.request("lookup", "zzzzzzzzzzzzqx")
+        self.assertEqual(self.request("library")["history"], [])
+        for t, word in enumerate(("bank", "free", "BANK"), 1):
+            with patch.object(client.library.time, "time_ns", return_value=t):
+                self.request("lookup", word)
+        with client.library.connect() as db:
+            self.assertEqual(db.execute("SELECT query, looked_up FROM history ORDER BY looked_up").fetchall(),
+                             [("free", 2), ("bank", 3)])
+
+    def test_lookup_records_the_resolved_entry(self):
+        with patch.object(self.engine, "lookup", return_value={"key": "receive", "groups": [{}]}), \
+             patch.object(self.engine, "example_forms", return_value=[]):
+            self.request("lookup", "recieve")
+        self.assertEqual(self.request("library")["history"], ["receive"])
+        self.request("save", "receive")
+        self.request("remove", "receive")
+        self.assertEqual(self.request("library"), {"history": ["receive"], "saved": []})
+
+    def test_migrate_visits(self):
+        path = client.library.library_path()
+        path.parent.mkdir()
+        with sqlite3.connect(path) as db:
+            db.executescript("""
+                CREATE TABLE history(id INTEGER PRIMARY KEY, query TEXT, looked_up INTEGER);
+                INSERT INTO history(query,looked_up) VALUES
+                    ('bank',1),('bank',3),('free',2),('zzzzzzzzzzzzqx',4);
+                CREATE TABLE saved(word TEXT PRIMARY KEY, saved_at INTEGER);
+                INSERT INTO saved VALUES ('free', 9);
+            """)
+        db.close()
+        self.assertEqual(self.request("library"), {"history":["bank","free"],"saved":["free"]})
+        with client.library.connect() as db:
+            self.assertEqual(db.execute("SELECT max(looked_up), count(*) FROM history").fetchone(), (3,2))
+            self.assertEqual(db.execute("SELECT saved_at FROM saved").fetchone(), (9,))
 
     def test_history_and_saved_are_independent(self):
         for word in ["affect", "free", "walk", "run", "give", "read", "bank", "free"]:
