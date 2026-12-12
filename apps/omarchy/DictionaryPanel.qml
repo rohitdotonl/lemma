@@ -16,9 +16,12 @@ KeyboardPanel {
 
   property bool opened: false
   property bool libraryOpen: false
+  property bool historyEnabled: true
+  property bool confirmClear: false
   property string libraryView: "history"
   property string libraryFilter: ""
   onLibraryViewChanged: {
+    confirmClear = false
     candidateIndex = -1
     libraryLimit = 60
     if (loadedContent) loadedContent.offset = 0
@@ -72,6 +75,7 @@ KeyboardPanel {
     if (libraryOpen) {
       libraryOpen = false
       if (loadedContent) loadedContent.restoreOffset(savedScroll)
+      if (showingRecent) recent()
       if (!result.query && searchValue) suggestTimer.restart()
     } else {
       remember()
@@ -90,7 +94,23 @@ KeyboardPanel {
     enqueue("recent", "")
   }
 
+  function resetReading() {
+    trail = []
+    trailIndex = -1
+    draftEntry = null
+    activeContext = ""
+    searchValue = ""
+    candidates = []
+    candidateParts = ({})
+    candidateQuery = ""
+    candidateIndex = -1
+    clearResult()
+    showingRecent = true
+    editingHome = true
+  }
+
   function escapeSearch() {
+    if (confirmClear) { confirmClear = false; return }
     if (libraryOpen) {
       if (libraryFilter) filterLibrary("")
       else toggleLibrary()
@@ -100,6 +120,7 @@ KeyboardPanel {
   }
 
   function filterLibrary(value) {
+    confirmClear = false
     libraryFilter = value
     libraryLimit = 60
     candidateIndex = -1
@@ -133,9 +154,13 @@ KeyboardPanel {
     id: fallback
     onSearchRequested: function(url) { Qt.openUrlExternally(url) }
   }
-  onLibraryOpenChanged: fallback.reset()
+  onLibraryOpenChanged: { confirmClear = false; fallback.reset() }
   onOpenedChanged: {
-    if (!opened) fallback.reset()
+    if (!opened) {
+      confirmClear = false
+      fallback.reset()
+      if (!historyEnabled) resetReading()
+    }
     else if (result.word && !libraryOpen && trailIndex >= 0) {
       const state = trail[trailIndex]
       Qt.callLater(function() {
@@ -320,6 +345,11 @@ KeyboardPanel {
   }
 
   function complete(job, data) {
+    if (data.historyEnabled !== undefined) historyEnabled = data.historyEnabled
+    if (!opened && !historyEnabled && job.action === "lookup") {
+      resetReading()
+      return
+    }
     if (job.action === "recent") {
       if (!opened || libraryOpen || searchValue || statusKey) return
       daily = data.daily || ({})
@@ -376,6 +406,17 @@ KeyboardPanel {
         restore(trail[trailIndex])
         if (loadedContent) loadedContent.fadeEntry()
       }
+    } else if (["clearHistory", "disableHistory", "enableHistory"].includes(job.action)) {
+      libraryData = data
+      candidateIndex = -1
+      if (job.action === "clearHistory") {
+        libraryFilter = ""
+        resetReading()
+      } else if (showingRecent) {
+        candidates = historyEnabled ? data.history.slice(0, 5) : []
+      }
+      if (!opened && !historyEnabled) resetReading()
+      if (opened && showingRecent && !libraryOpen) recent()
     } else if (job.action === "library") {
       libraryData = data
     } else if (job.action === "save" || job.action === "remove") {
@@ -1287,6 +1328,49 @@ KeyboardPanel {
         }
         Item { Layout.fillWidth: true }
       }
+
+      RowLayout {
+        Layout.fillWidth: true
+        Layout.leftMargin: panel.inset
+        Layout.rightMargin: panel.inset
+        visible: panel.libraryOpen && panel.libraryView === "history" && panel.libraryData.history !== undefined
+        spacing: Style.space(8)
+        Action {
+          visible: !panel.confirmClear
+          horizontalPadding: 0
+          text: strings.t(panel.historyEnabled ? "historyOff" : "historyOn")
+          tooltipText: strings.t(panel.historyEnabled ? "historyOffHint" : "historyOnHint")
+          onClicked: {
+            panel.enqueue(panel.historyEnabled ? "disableHistory" : "enableHistory", "")
+            field.forceActiveFocus()
+          }
+        }
+        Label {
+          visible: panel.confirmClear
+          Layout.fillWidth: true
+          wrapMode: Text.WordWrap
+          text: strings.t("clearHistoryPrompt")
+          color: panel.foreground
+        }
+        Item { visible: !panel.confirmClear; Layout.fillWidth: true }
+        Action {
+          visible: panel.confirmClear
+          text: strings.t("confirmHistory")
+          onClicked: {
+            panel.confirmClear = false
+            panel.enqueue("clearHistory", "")
+            field.forceActiveFocus()
+          }
+        }
+        Action {
+          visible: (panel.libraryData.history || []).length > 0
+          text: strings.t(panel.confirmClear ? "cancelHistory" : "clearHistory")
+          onClicked: {
+            panel.confirmClear = !panel.confirmClear
+            field.forceActiveFocus()
+          }
+        }
+      }
     }
 
     Flickable {
@@ -1432,7 +1516,8 @@ KeyboardPanel {
           Label {
             Layout.fillWidth: true
             visible: panel.libraryOpen && panel.libraryData[panel.libraryView] !== undefined && panel.libraryWords.length === 0
-            text: strings.t(panel.libraryFilter.trim() ? "filterEmpty" : panel.libraryView + ".empty")
+            text: strings.t(panel.libraryFilter.trim() ? "filterEmpty"
+              : panel.libraryView === "history" && !panel.historyEnabled ? "historyDisabled" : panel.libraryView + ".empty")
             font.family: panel.bookFont
             color: panel.subdued
           }

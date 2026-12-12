@@ -46,7 +46,7 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(self.request("library")["history"], ["receive"])
         self.request("save", "receive")
         self.request("remove", "receive")
-        self.assertEqual(self.request("library"), {"history": ["receive"], "saved": []})
+        self.assertEqual(self.request("library"), {"historyEnabled": True, "history": ["receive"], "saved": []})
 
     def test_migrate_visits(self):
         path = client.library.library_path()
@@ -60,7 +60,7 @@ class PanelTest(unittest.TestCase):
                 INSERT INTO saved VALUES ('free', 9);
             """)
         db.close()
-        self.assertEqual(self.request("library"), {"history":["bank","free"],"saved":["free"]})
+        self.assertEqual(self.request("library"), {"historyEnabled": True, "history":["bank","free"],"saved":["free"]})
         with client.library.connect() as db:
             self.assertEqual(db.execute("SELECT max(looked_up), count(*) FROM history").fetchone(), (3,2))
             self.assertEqual(db.execute("SELECT saved_at FROM saved").fetchone(), (9,))
@@ -96,13 +96,46 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(self.request("library")["history"], [])
         self.assertEqual(self.request("lookup", daily["key"])["word"], daily["word"])
 
+    def test_disable_and_resume(self):
+        self.request("lookup", "bank")
+        with client.library.connect() as db:
+            before = db.execute("SELECT * FROM history").fetchall()
+        self.assertFalse(self.request("disableHistory")["historyEnabled"])
+        for word in ("bank", "free"):
+            self.assertTrue(self.request("lookup", word)["groups"])
+        self.request("save", "free")
+        self.assertEqual(self.request("recent")["history"], [])
+        with client.library.connect() as db:
+            self.assertEqual(db.execute("SELECT * FROM history").fetchall(), before)
+        self.assertEqual(self.request("library"), {
+            "historyEnabled": False, "history": ["bank"], "saved": ["free"]})
+        self.assertTrue(self.request("enableHistory")["historyEnabled"])
+        self.request("lookup", "read")
+        self.assertEqual(self.request("recent")["history"], ["read", "bank"])
+
+    def test_clear_keeps_preferences_and_saved_words(self):
+        for word in ("bank", "free"):
+            self.request("lookup", word)
+        self.request("save", "bank")
+        self.request("disableHistory")
+        for _ in range(2):
+            self.assertEqual(self.request("clearHistory"), {
+                "historyEnabled": False, "history": [], "saved": ["bank"]})
+        self.request("lookup", "read")
+        self.assertEqual(self.request("library")["history"], [])
+        self.request("enableHistory")
+        self.request("lookup", "free")
+        self.assertTrue(self.request("clearHistory")["historyEnabled"])
+        self.assertEqual(self.request("recent")["history"], [])
+
     def test_large_library(self):
         with client.library.connect() as db:
             db.executemany("INSERT INTO history(query,looked_up) VALUES (?,?)",
                            [(f"word {i}", i) for i in range(500)])
             db.executemany("INSERT INTO saved VALUES (?,?)",
                            [(f"word {i}", i) for i in range(500)])
-        for words in self.request("library").values():
+        data = self.request("library")
+        for words in (data["history"], data["saved"]):
             self.assertEqual(len(words), 500)
             self.assertEqual(words[-1], "word 0")
 
@@ -131,8 +164,8 @@ class PanelTest(unittest.TestCase):
         )
         replies = list(map(json.loads, result.stdout.splitlines()))
         self.assertEqual(replies[:2], [{"error": True}] * 2)
-        self.assertEqual(replies[4], {"saved": ["bank"], "history": ["bank"]})
-        self.assertEqual(replies[-1], {"saved": [], "history": []})
+        self.assertEqual(replies[4], {"historyEnabled": True, "saved": ["bank"], "history": ["bank"]})
+        self.assertEqual(replies[-1], {"historyEnabled": True, "saved": [], "history": []})
 
     def test_connection_is_closed_and_rollback_is_atomic(self):
         import sqlite3

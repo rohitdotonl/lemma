@@ -23,6 +23,9 @@ def connect(engine=None):
             CREATE TABLE IF NOT EXISTS history (
                 id INTEGER PRIMARY KEY, query TEXT NOT NULL, looked_up INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS preferences (
+                name TEXT PRIMARY KEY, enabled INTEGER NOT NULL CHECK(enabled IN (0,1))
+            );
             CREATE TABLE IF NOT EXISTS saved (word TEXT PRIMARY KEY, saved_at INTEGER NOT NULL);
         """)
         if db.execute("PRAGMA user_version").fetchone()[0] == 0:
@@ -55,9 +58,25 @@ def history(db, limit=-1):
     return [row[0] for row in rows]
 
 
+def history_enabled(db):
+    row = db.execute("SELECT enabled FROM preferences WHERE name='history'").fetchone()
+    return row is None or bool(row[0])
+
+
+def configure_history(db, action):
+    if action == "clearHistory":
+        db.execute("DELETE FROM history")
+    elif action in ("enableHistory", "disableHistory"):
+        db.execute("INSERT OR REPLACE INTO preferences VALUES ('history', ?)",
+                   (action == "enableHistory",))
+    else:
+        raise ValueError("Unknown history operation")
+    return contents(db)
+
+
 def contents(db):
     rows = db.execute("SELECT word FROM saved ORDER BY saved_at DESC, word")
-    return {"history": history(db), "saved": [row[0] for row in rows]}
+    return {"historyEnabled": history_enabled(db), "history": history(db), "saved": [row[0] for row in rows]}
 
 
 def saved(db, key):
@@ -66,7 +85,8 @@ def saved(db, key):
 
 def record(db, key):
     db.execute(
-        "INSERT INTO history(query, looked_up) VALUES (?, ?) "
+        "INSERT INTO history(query, looked_up) SELECT ?, ? "
+        "WHERE NOT EXISTS (SELECT 1 FROM preferences WHERE name='history' AND enabled=0) "
         "ON CONFLICT(query) DO UPDATE SET looked_up=excluded.looked_up",
         (key, time.time_ns()),
     )

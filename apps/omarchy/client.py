@@ -55,14 +55,19 @@ def dispatch(engine, action, argument="", context=""):
     if action == "recent":
         daily = daily_entry(engine, date.today())
         with library.connect(engine) as db:
-            history = library.history(db, 5)
+            enabled = library.history_enabled(db)
+            history = library.history(db, 5) if enabled else []
             if daily:
                 daily["saved"] = library.saved(db, daily["key"])
         return {
             "daily": daily,
             "history": history,
+            "historyEnabled": enabled,
             "parts": {word: engine.analyze(word)["parts"][:3] for word in history},
         }
+    if action in ("enableHistory", "disableHistory", "clearHistory"):
+        with library.connect(engine) as db:
+            return library.configure_history(db, action)
     if action == "library":
         with library.connect(engine) as db:
             return library.contents(db)
@@ -81,6 +86,7 @@ def dispatch(engine, action, argument="", context=""):
     with library.connect(engine) as db:
         if action == "lookup" and result.get("key") and result.get("groups"):
             library.record(db, result["key"])
+        result["historyEnabled"] = library.history_enabled(db)
         result["saved"] = library.saved(db, result.get("key"))
     return result
 

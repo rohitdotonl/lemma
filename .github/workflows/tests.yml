@@ -1,0 +1,31 @@
+name: Dictionary tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/lexcore/engine
+      DICTIONARY_DATA: ${{ github.workspace }}/.test-data
+      XDG_DATA_HOME: ${{ github.workspace }}/.test-library
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: rohitdotonl/lexcore
+          ref: main
+          path: lexcore
+          persist-credentials: false
+      - run: python3 lexcore/builders/public.py "$DICTIONARY_DATA"
+      - run: python3 -m unittest discover -s tests
+      - run: node --test tests/*.js
+      - run: bash -n install.sh && python3 -m json.tool apps/omarchy/i18n/en.json >/dev/null
+      - name: Parse plugin QML
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qt6-declarative-dev-tools
+          for file in apps/omarchy/*.qml; do /usr/lib/qt6/bin/qmlformat "$file" >/dev/null; done

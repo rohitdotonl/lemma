@@ -42,6 +42,10 @@ Reopen from the bar within 60 seconds of closing an entry to resume it. A later 
 
 Open **Library** to search History or Saved words. Type in the same search box to filter the current list. The filter follows you between tabs. Use **×** beside a history entry to forget that word. A bookmark survives that action. Remove the bookmark separately if you also want it out of Saved words.
 
+In **Library → History**, choose **Turn off history** to stop saving new lookups and hide recent words on Home. Earlier entries stay in Library. **Turn on history** resumes recording with the next successful lookup.
+
+**Clear history** asks for confirmation. **Clear all** removes every history entry, including words hidden by a filter. It leaves bookmarks and your recording preference alone. Choose **Cancel** or press Esc to keep your history.
+
 | In the panel | Action |
 | --- | --- |
 | Ctrl+L | Select the search text |
@@ -81,7 +85,7 @@ Dictionary has no account, analytics or cloud sync. Searches run locally. The ap
 
 - **Successful lookups only.** Typing suggestions, searching for a word with no result, previewing the daily word and going back or forward leave history alone. Opening a definition from a search, link or selection records the entry it opens.
 - **One timestamp per word.** Look up *bank* three times and History keeps one row with the latest time. A spelling correction uses the corrected word. When upgrading, Dictionary resolves your previous searches against the installed dictionary, drops misses and merges duplicates. Bookmarks keep their own dates.
-- **Retention.** History and bookmarks stay on this device until you remove them. Home shows the five most recent words. Forgetting a word in History keeps its bookmark, and removing a bookmark keeps the history entry.
+- **Retention.** History is on by default. Your preference, history and bookmarks stay on this device. History and bookmarks have no automatic expiry. With history off, navigation still works within the open panel and the reading trail is discarded when you close it. Home shows the five most recent words. Forgetting a word in History keeps its bookmark, and removing a bookmark keeps the history entry.
 - **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence in memory for navigation. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
 - **Network requests.** Installation and updates contact GitHub. The full build also contacts Kaikki, en-word.net, Tatoeba, EnglishCue and GitHub’s raw file service. The compact build only needs en-word.net for its data. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
 - **External search.** Only the second speaker click described above sends a pronunciation query to YouTube through your default browser. The query includes the word and accent. Your browser and YouTube may retain it.
@@ -91,6 +95,8 @@ Dictionary has no account, analytics or cloud sync. Searches run locally. The ap
 If the icon is missing, run `omarchy-shell shell reloadPlugins` and `omarchy-bar put lexcore.dictionary` with your installed ID. If no entries load, try `/usr/bin/python3 -m lexcore lookup dictionary --limit 1` in a terminal. A working lookup confirms the engine can find its indexes. For a checksum error, keep the existing data and investigate the mismatch before replacing any files.
 
 ## Development and reuse
+
+[GitHub Actions](https://github.com/rohitdotonl/dictionary/actions) tests the panel against the compact LexCore build on every push and pull request. It also runs the JavaScript tests and checks QML syntax.
 
 Run `python3 -m unittest discover -s tests` with LexCore installed and `node --test tests/*.js` for the navigation and reading helpers. See [maintenance notes](AGENTS.md) for isolated testing.
 
