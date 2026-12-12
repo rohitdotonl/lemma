@@ -1,13 +1,23 @@
-Public profile: Open English Wordnet 2026, CC BY 4.0.
+Open English Wordnet 2026, Open English Wordnet Community, CC BY 4.0.
+Copyright 2026 by the Open English Wordnet team.
+Derived from Princeton WordNet 3.1, copyright 2011 Princeton University.
+https://github.com/globalwordnet/english-wordnet#contributors
+https://github.com/globalwordnet/english-wordnet/blob/main/WNDB_License.txt
+John P. McCrae, Alexandre Rademaker, Francis Bond, Ewa Rudnicka and
+Christiane Fellbaum (2019). English WordNet 2019 – An Open-Source WordNet
+for English. https://aclanthology.org/2019.gwc-1.31/
 https://en-word.net/  https://creativecommons.org/licenses/by/4.0/
 Adapted into compressed SQLite indexes with normalized text and links.
 
-Optional enriched profile credits follow.
+Additional credits for the optional enriched profile
 
 Dictionary data adapted from English Wiktionary contributors, downloaded as a
 Kaikki.org/Wiktextract export and indexed for offline lookup.
 https://kaikki.org/dictionary/English/
-Original entry and contributions: https://en.wiktionary.org/wiki/WORD?action=history
+Extraction software by Tatu Ylonen and Wiktextract contributors.
+Tatu Ylonen (2022), Wiktextract: Wiktionary as Machine-Readable Structured Data.
+https://github.com/tatuylonen/wiktextract
+Replace WORD with the entry title to view its contributors. https://en.wiktionary.org/wiki/WORD?action=history
 Adapted dictionary data: Creative Commons Attribution-ShareAlike 4.0.
 https://creativecommons.org/licenses/by-sa/4.0/
 
@@ -44,19 +54,35 @@ Commonly confused English words dataset https://englishcue.app/datasets/commonly
 Adapted entries, example formatting and paired usage notes.
 
 Optional enriched build
-See LICENSING.md for the source terms and references.
+See the LexCore repository for full terms and third-party notices.
 English Zipf frequencies adapted from wordfreq by Robyn Speer and contributors,
 https://github.com/rspeer/wordfreq (data CC BY-SA 4.0).
+Robyn Speer, wordfreq v3.0.2 (2022). https://doi.org/10.5281/zenodo.7199437
+SUBTLEX is freely available data. English frequency sources include
+SUBTLEX-US by Marc Brysbaert and Boris New (2009) and SUBTLEX-UK by
+W. J. B. van Heuven, Pawel Mandera, Emmanuel Keuleers and Marc Brysbaert (2014).
+https://github.com/rspeer/wordfreq#citations-to-work-that-wordfreq-is-built-on
 The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of
 Foreign Studies. Retrieved from http://www.cefr-j.org/download.html on 1/20/2020
-by Open Language Profiles. Octanove Vocabulary Profile C1/C2 v1.0, CC BY-SA 4.0.
+by Open Language Profiles. Copyright Tono Laboratory, TUFS.
+Octanove Labs, Octanove Vocabulary Profile C1/C2 v1.0, CC BY-SA 4.0.
 https://github.com/openlanguageprofiles/olp-en-cefrj
 IPA dictionaries by open-dict-data contributors, https://github.com/open-dict-data/ipa-dict
-English US via cmudict-ipa by lingz (MIT), UK via ipacards by leoboiko (GPL 3.0).
+ipa-dict copyright 2016 dohliam. Source-specific terms apply.
+US pronunciations derive from the Carnegie Mellon Pronouncing Dictionary,
+Lingliang Zhang’s cmudict-ipa and stress processing using Kyle Gorman’s syllabify.
+https://github.com/cmusphinx/cmudict
+https://github.com/lingz/cmudict-ipa
+https://github.com/kylebgorman/syllabify
+UK pronunciations derive from Melissa Boiko’s ipacards (GPL 3.0).
+https://github.com/melissaboiko/ipacards
 Princeton WordNet 3.0 sense usage and exceptions via NLTK wordnet.zip.
-Copyright 2006 by Princeton University. See sources/wordnet.txt for license.
+Copyright 2006 by Princeton University. See the WordNet 3.0 notice in LexCore.
 Local speech from eSpeak NG, https://github.com/espeak-ng/espeak-ng
-with pcaudiolib and libsonic, from Arch Linux ARM. No voice service required.
+eSpeak NG and Portable C Audio Library contributors (GPL 3.0 or later)
+https://github.com/espeak-ng/pcaudiolib
+Sonic by Bill Cox (Apache 2.0), https://github.com/waywardgeek/sonic
+Local packages from Arch Linux ARM. No voice service required.
 Editorial examples and alternate readings were added for selected senses.
 
 Dictionary 3.2 typefaces
