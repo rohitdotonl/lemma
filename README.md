@@ -1,26 +1,26 @@
-# Dictionary
+# Lemma
 
 An English dictionary for the Omarchy bar, by [Rohit Kumar](https://github.com/rohitdotonl).
 
-Look up a word without leaving the sentence you’re reading. Select a word in another app, open Dictionary, and follow a chain of definitions with a double-click. When you go back, the panel remembers which meaning you were reading and where you stopped.
+Look up a word without leaving the sentence you’re reading. Select a word in another app, open Lemma, and follow a chain of definitions with a double-click. When you go back, the panel remembers which meaning you were reading and where you stopped.
 
-[LexCore](https://github.com/rohitdotonl/lexcore) handles searches on your computer. Once installed, Dictionary works offline for definitions, suggestions, examples, saved words, and history.
+[LexCore](https://github.com/rohitdotonl/lexcore) handles searches on your computer. Once installed, Lemma works offline for definitions, suggestions, examples, saved words, and history.
 
 ## Install or update
 
 Run this in a terminal inside your Omarchy session as your regular user. You’ll need Git, curl, Bash and system Python 3.11 or newer with user packages enabled.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/rohitdotonl/dictionary/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/rohitdotonl/lemma/main/install.sh | bash
 ```
 
-The [installer](install.sh) downloads Dictionary and LexCore from GitHub, builds the indexes on your computer and adds the book icon to your bar. Updates preserve your plugin ID, bar position and bookmarks.
+The [installer](install.sh) downloads Lemma and LexCore from GitHub, builds the indexes on your computer and adds the book icon to your bar. Updates preserve your plugin ID, bar position and bookmarks.
 
 A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The finished indexes use about 768 MB. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
 
 Run the same command to update the code and verify your existing indexes. To upgrade an older compact installation, replace `| bash` with `| bash -s -- --full` in the command above. For a smaller first install, use `| bash -s -- --compact` for Open English Wordnet alone (about 124 MiB).
 
-To review the code first, read the script and the Python installers in [Dictionary](install.py) and [LexCore](https://github.com/rohitdotonl/lexcore/blob/main/install.py). For a manual install, install LexCore first, then run `python3 install.py` from this checkout. Run `omarchy-shell shell reloadPlugins` followed by `omarchy-bar put lexcore.dictionary`. On an upgrade use the ID printed at the end of the installation path.
+To review the code first, read the script and the Python installers in [Lemma](install.py) and [LexCore](https://github.com/rohitdotonl/lexcore/blob/main/install.py). For a manual install, install LexCore first, then run `python3 install.py` from this checkout. Run `omarchy-shell shell reloadPlugins` followed by `omarchy-bar put lexcore.lemma`. On an upgrade use the ID printed at the end of the installation path.
 
 ## Find a meaning
 
@@ -67,26 +67,26 @@ If a recording is unavailable, the first click shows a message. A second click o
 
 ## Optional keyboard shortcuts
 
-A plugin ID is the name Omarchy uses to find a widget. Fresh installs use `lexcore.dictionary`. If you already had Dictionary, substitute your existing ID in these examples. On Omarchy setups using Lua, add the bindings to the user bindings file if the keys are available.
+A plugin ID is the name Omarchy uses to find a widget. Fresh installs use `lexcore.lemma`. Upgrading from Dictionary preserves your existing ID, shortcuts, bar position and local library. Use your existing ID in these examples. On Omarchy setups using Lua, add the bindings to the user bindings file if the keys are available.
 
 ```lua
-o.bind("SUPER + CTRL + J", "Dictionary", { panel = "lexcore.dictionary" })
-o.bind("SUPER + CTRL + SHIFT + J", "Look up selected word", "omarchy-shell lexcore.dictionary selection")
+o.bind("SUPER + CTRL + J", "Lemma", { panel = "lexcore.lemma" })
+o.bind("SUPER + CTRL + SHIFT + J", "Look up selected word", "omarchy-shell lexcore.lemma selection")
 ```
 
 The first shortcut toggles the panel and opens it at Home. The second reads your current Wayland primary selection using wl-paste and looks it up. You can also open the panel and submit context from another program.
 
 ```sh
-omarchy-shell lexcore.dictionary open
-omarchy-shell lexcore.dictionary lookupContext bank 'We sat on the river bank.'
+omarchy-shell lexcore.lemma open
+omarchy-shell lexcore.lemma lookupContext bank 'We sat on the river bank.'
 ```
 
 ## Privacy
 
-Dictionary has no account, analytics or cloud sync. Searches run locally. The app stores its library in `$XDG_DATA_HOME/omarchy-dictionary/library.sqlite3`, normally `~/.local/share/omarchy-dictionary/library.sqlite3`. The file is ordinary SQLite. Anyone with access to it can read the entries.
+Lemma has no account, analytics or cloud sync. Searches run locally. The app stores its library in `$XDG_DATA_HOME/omarchy-dictionary/library.sqlite3`, normally `~/.local/share/omarchy-dictionary/library.sqlite3`. The file is ordinary SQLite. Anyone with access to it can read the entries.
 
 - **Successful lookups only.** Typing suggestions, searching for a word with no result, previewing the daily word and going back or forward leave history alone. Opening a definition from a search, link or selection records the entry it opens.
-- **One timestamp per word.** Look up *bank* three times and History keeps one row with the latest time. A spelling correction uses the corrected word. When upgrading, Dictionary resolves your previous searches against the installed dictionary, drops misses and merges duplicates. Bookmarks keep their own dates.
+- **One timestamp per word.** Look up *bank* three times and History keeps one row with the latest time. A spelling correction uses the corrected word. When upgrading, Lemma resolves your previous searches against the installed dictionary, drops misses and merges duplicates. Bookmarks keep their own dates.
 - **Retention.** History is on by default. Your preference, history and bookmarks stay on this device. History and bookmarks have no automatic expiry. With history off, navigation still works within the open panel and the reading trail is discarded when you close it. Home shows up to three recent words. Forgetting a word in History keeps its bookmark, and removing a bookmark keeps the history entry.
 - **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence in memory for navigation. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
 - **Network requests.** Installation and updates contact GitHub. The full build also contacts Kaikki, en-word.net, Tatoeba, EnglishCue and GitHub’s raw file service. The compact build only needs en-word.net for its data. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
@@ -94,11 +94,11 @@ Dictionary has no account, analytics or cloud sync. Searches run locally. The ap
 
 ## Troubleshooting
 
-If the panel still shows the previous interface after an update, run `omarchy-restart-shell` to refresh cached components. This briefly restarts the desktop shell. If the icon is missing, run `omarchy-shell shell reloadPlugins` and `omarchy-bar put lexcore.dictionary` with your installed ID. If no entries load, try `/usr/bin/python3 -m lexcore lookup dictionary --limit 1` in a terminal. A working lookup confirms the engine can find its indexes. For a checksum error, keep the existing data and investigate the mismatch before replacing any files.
+If the panel still shows the previous interface after an update, run `omarchy-restart-shell` to refresh cached components. This briefly restarts the desktop shell. If the icon is missing, run `omarchy-shell shell reloadPlugins` and `omarchy-bar put lexcore.lemma` with your installed ID. If no entries load, try `/usr/bin/python3 -m lexcore lookup dictionary --limit 1` in a terminal. A working lookup confirms the engine can find its indexes. For a checksum error, keep the existing data and investigate the mismatch before replacing any files.
 
 ## Development and reuse
 
-[GitHub Actions](https://github.com/rohitdotonl/dictionary/actions) tests the panel against the compact LexCore build on every push and pull request. It also runs the JavaScript tests and checks QML syntax.
+[GitHub Actions](https://github.com/rohitdotonl/lemma/actions) tests the panel against the compact LexCore build on every push and pull request. It also runs the JavaScript tests and checks QML syntax.
 
 Run `python3 -m unittest discover -s tests` with LexCore installed and `node --test tests/*.js` for the navigation and reading helpers. See [maintenance notes](AGENTS.md) for isolated testing.
 

@@ -1,4 +1,4 @@
-# Dictionary maintenance
+# Lemma maintenance
 
 This repository owns the Omarchy interface and private user library. The sibling lexcore repository owns the Python engine, database schema and data builders. Use public LexCore methods. Keep engine SQL out of the app.
 

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 SOURCE = Path(__file__).resolve().parent / "apps/omarchy"
 PLUGINS = Path.home() / ".config/omarchy/plugins"
-DEFAULT_ID = "lexcore.dictionary"
+DEFAULT_ID = "lexcore.lemma"
 
 
 def target_id():
@@ -19,7 +19,7 @@ def target_id():
             if not re.fullmatch(r"[a-zA-Z0-9_-]+[.]dictionary", path.parent.name):
                 continue
             info = json.loads(path.read_text())
-            if (info.get("id") == path.parent.name and info.get("name") == "Dictionary"
+            if (info.get("id") == path.parent.name and info.get("name") in ("Dictionary", "Lemma")
                     and info.get("description") == "Offline English dictionary powered by LexCore"
                     and (path.parent / "DictionaryPanel.qml").is_file()):
                 matches.append(path.parent.name)
@@ -34,7 +34,7 @@ def install():
     except ImportError:
         raise SystemExit("Install LexCore first.") from None
     if VERSION != 1 or not all(hasattr(LexCore, m) for m in ("study_words", "example_forms")):
-        raise SystemExit("Update LexCore before installing Dictionary.")
+        raise SystemExit("Update LexCore before installing Lemma.")
     with LexCore() as engine:
         if not engine.lookup("dictionary", limit=1).get("groups"):
             raise SystemExit("LexCore lookup failed.")

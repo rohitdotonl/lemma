@@ -533,7 +533,7 @@ KeyboardPanel {
       if (job) {
         try {
           const data = JSON.parse(response)
-          if (data.error) throw new Error("Dictionary lookup failed")
+          if (data.error) throw new Error("Lemma lookup failed")
           panel.complete(job, data)
         } catch (error) {
           if (job.action !== "suggest" && (job.action !== "lookup" || job.serial === panel.nextLookup))
@@ -542,7 +542,7 @@ KeyboardPanel {
           if ((job.action === "suggest" && job.value === panel.searchValue) ||
               (job.action === "lookup" && job.serial === panel.nextLookup))
             panel.releaseHeight.after(32)
-          console.warn("Dictionary:", String(error))
+          console.warn("Lemma:", String(error))
         }
       }
       Qt.callLater(panel.startJob)

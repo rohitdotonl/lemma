@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "lexcore.dictionary",
-  "name": "Dictionary",
+  "id": "lexcore.lemma",
+  "name": "Lemma",
   "version": "",
   "author": "Rohit Kumar",
   "description": "Offline English dictionary powered by LexCore",
@@ -12,7 +12,7 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "Dictionary",
+    "displayName": "Lemma",
     "description": "Look up English words and phrases",
     "category": "Tools",
     "allowMultiple": false,

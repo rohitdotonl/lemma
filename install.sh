@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Keep the call last so an interrupted download cannot start the installation.
-install_dictionary() (
+install_lemma() (
     set -euo pipefail
     if (( EUID == 0 )); then echo "Run as your regular user." >&2; exit 1; fi
     mode=${1:---auto}
@@ -14,12 +14,12 @@ install_dictionary() (
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     cd "$work"
-    for repo in dictionary lexcore; do
+    for repo in lemma lexcore; do
         git clone --quiet --depth 1 --branch main "https://github.com/rohitdotonl/$repo.git" "$work/$repo"
     done
-    omarchy-plugin-validate "$work/dictionary/apps/omarchy"
+    omarchy-plugin-validate "$work/lemma/apps/omarchy"
     /usr/bin/python3 "$work/lexcore/install.py" "$mode"
-    target=$(/usr/bin/python3 "$work/dictionary/install.py")
+    target=$(/usr/bin/python3 "$work/lemma/install.py")
     omarchy-plugin-validate "$target"
     id=${target##*/}
     omarchy-shell shell reloadPlugins
@@ -27,7 +27,7 @@ install_dictionary() (
     for delay in 0.3 0.5 1 2; do
         sleep "$delay"
         if omarchy-bar put "$id" >"$work/result" 2>&1 && grep -Fq "$id is on the bar" "$work/result"; then
-            echo "Dictionary is ready. Open it from the bar or run omarchy-shell $id open"
+            echo "Lemma is ready. Open it from the bar or run omarchy-shell $id open"
             exit 0
         fi
     done
@@ -35,4 +35,4 @@ install_dictionary() (
     echo "Files installed. Retry placement with omarchy-bar put $id" >&2
     exit 1
 )
-install_dictionary "$@"
+install_lemma "$@"

@@ -5,7 +5,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "lexcore.dictionary"
+  moduleName: "lexcore.lemma"
   implicitWidth: icon.implicitWidth
   implicitHeight: icon.implicitHeight
 
@@ -78,7 +78,7 @@ BarWidget {
         PathSvg { path: "M20 14.85A4.5 4.5 0 1 1 11 14.85A4.5 4.5 0 1 1 20 14.85M18.68 18.03L22.2 21.55" }
       }
     }
-    tooltipText: strings.t("dictionary")
+    tooltipText: strings.t("lemma")
     onPressed: function(button) { if (button === Qt.LeftButton) root.toggle(true) }
   }
 }

@@ -1,4 +1,4 @@
-"""Dictionary's private SQLite library. Only explicit lookups record a visit."""
+"""Lemma's private SQLite library. Only explicit lookups record a visit."""
 
 import os
 import sqlite3
