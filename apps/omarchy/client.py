@@ -50,8 +50,21 @@ def dispatch(engine, action, argument="", context=""):
     if action == "selection":
         return {"selection": selection()}
     if action == "suggest":
+        if isinstance(argument, str) and argument.lstrip().startswith("?"):
+            description = argument.lstrip()[1:].strip()
+            if not description:
+                return {"suggestions": [], "hint": "describeWord"}
+            if len(description) > 512:
+                return {"suggestions": [], "hint": "descriptionLong"}
+            reply = engine.reverse(description)
+            hits = reply["results"]
+            return {"suggestions": [hit["word"] for hit in hits],
+                    "parts": {hit["word"]: [hit["pos"]] for hit in hits},
+                    "hint": "noConcept" if reply["available"] else "indexMissing"}
         return engine.suggest(argument)
     key = normalized(argument)
+    if action == "study":
+        return engine.study(key, sense_id=context)
     if action == "recent":
         daily = daily_entry(engine, date.today())
         with library.connect(engine) as db:

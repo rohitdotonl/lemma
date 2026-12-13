@@ -16,15 +16,17 @@ curl -fsSL https://raw.githubusercontent.com/rohitdotonl/lemma/main/install.sh |
 
 The [installer](install.sh) downloads Lemma and LexCore from GitHub, builds the indexes on your computer and adds the book icon to your bar. Updates preserve your plugin ID, bar position and bookmarks.
 
-A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The finished indexes use about 768 MB. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
+A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The three finished indexes use about 842 MB, including the offline search index. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
 
-Run the same command to update the code and verify your existing indexes. To upgrade an older compact installation, replace `| bash` with `| bash -s -- --full` in the command above. For a smaller first install, use `| bash -s -- --compact` for Open English Wordnet alone (about 124 MiB).
+Run the same command to update the code and verify your existing indexes. To upgrade an older compact installation, replace `| bash` with `| bash -s -- --full` in the command above. For a smaller first install, use `| bash -s -- --compact` for Open English Wordnet alone (about 160 MiB).
 
 To review the code first, read the script and the Python installers in [Lemma](install.py) and [LexCore](https://github.com/rohitdotonl/lexcore/blob/main/install.py). For a manual install, install LexCore first, then run `python3 install.py` from this checkout. Run `omarchy-shell shell reloadPlugins` followed by `omarchy-bar put lexcore.lemma`. On an upgrade use the ID printed at the end of the installation path.
 
 ## Find a meaning
 
 Click the book icon and start typing. Suggestions appear from the first letter, with parts of speech beside each word. Type more letters to narrow the list. Use **↑** and **↓** to choose a suggestion and **Enter** to open it. If the list is empty, press **Enter** to check the spelling.
+
+If you remember the meaning but have forgotten the word, type **?** followed by a description. Try `? fear of heights` for *acrophobia* or `? person who collects stamps` for *philatelist*. Use the arrow keys to choose a match. Enter opens the highlighted word or the first result. Descriptions are processed on this device and stay out of History. Only opening a word can record a visit. Results depend on local definitions and can include partial matches.
 
 For a word with several meanings, add a vertical bar and the sentence where you found it.
 
@@ -35,6 +37,8 @@ give up
 ```
 
 The sentence helps LexCore put the most likely meaning first. Choose a part of speech to switch readings. Expand the entry for other meanings, related words and details where available. Each meaning shows up to three examples.
+
+When a sentence contains an expression such as *banked on*, Lemma can show a link to *bank on* with its meaning. Expanded details include grammar explanations, word forms, related expressions and short comparisons of synonyms when the sources support them. Each regional pronunciation can show alternative vowel sounds.
 
 Double-click a word in the reading text to look it up using the surrounding sentence. Follow underlined links with one click. Use **Alt+Left** and **Alt+Right** to retrace your steps. The panel keeps up to 50 entries in memory with their reading positions.
 

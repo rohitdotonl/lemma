@@ -12,7 +12,13 @@ import qs.Ui
 KeyboardPanel {
   id: panel
   borderSpec: Commons.Border.flat(panel.subdued, Style.space(1))
-  onDetailsOpenChanged: fallback.reset()
+  property var studyMaterial: ({})
+  onDetailsOpenChanged: {
+    fallback.reset()
+    studyMaterial = ({})
+    if (detailsOpen && firstSense.id && result.key)
+      enqueue("study", result.key, nextLookup, false, firstSense.id)
+  }
 
   property bool opened: false
   property bool libraryOpen: false
@@ -180,7 +186,9 @@ KeyboardPanel {
   readonly property bool hasMoreMeanings: groups.length > 1 || (firstGroup.senses || []).length > 1
   readonly property bool hasRelatedWords: (firstSense.synonyms || []).length > 0
     || (firstSense.antonyms || []).length > 0 || (firstSense.seeAlso || []).length > 0
-  readonly property bool hasDetails: !!result.frequency || !!firstGroup.level || (result.expressions || []).length > 0 || (result.family || []).length > 0 || (result.combinations || []).length > 0
+  readonly property var relatedPhrases: (result.phrases || []).map(row => row.word)
+    .filter(word => !(result.combinations || []).includes(word) && !(result.expressions || []).includes(word)).slice(0, 4)
+  readonly property bool hasDetails: relatedPhrases.length > 0 || (result.inflections || []).length > 0 || !!result.frequency || !!firstGroup.level || (result.expressions || []).length > 0 || (result.family || []).length > 0 || (result.combinations || []).length > 0
     || !!firstSense.summary || hasMoreMeanings || hasRelatedWords || (result.origins || []).length > 0
     || !!(result.confused || {}).word
   property var result: ({})
@@ -188,6 +196,8 @@ KeyboardPanel {
   property string candidateQuery: ""
   property var candidates: []
   property var candidateParts: ({})
+  property string candidateHint: ""
+  readonly property bool reverseMode: !libraryOpen && searchValue.trim().startsWith("?")
   property int candidateIndex: -1
   property var trail: []
   property int trailIndex: -1
@@ -358,6 +368,11 @@ KeyboardPanel {
       resetReading()
       return
     }
+    if (job.action === "study") {
+      if (detailsOpen && job.serial === nextLookup && job.context === firstSense.id)
+        studyMaterial = data.card || ({})
+      return
+    }
     if (job.action === "recent") {
       if (!opened || libraryOpen || searchValue || statusKey) return
       daily = data.daily || ({})
@@ -395,6 +410,7 @@ KeyboardPanel {
         if (fromHome && loadedContent) loadedContent.fadeSuggestions()
         releaseHeight.after(32)
         candidateQuery = job.value
+        candidateHint = data.hint || ""
         candidateParts = data.parts || ({})
         candidates = data.suggestions || []
         candidateIndex = -1
@@ -480,6 +496,11 @@ KeyboardPanel {
       if (selected) lookup(selected, true)
       return
     }
+    if (value.trim().startsWith("?")) {
+      if (value === candidateQuery && candidates.length) lookup(candidates[Math.max(0, candidateIndex)], true)
+      else suggest(value)
+      return
+    }
     const at = value.indexOf("|")
     if (at > 0) lookup(value.slice(0, at), true, value.slice(at + 1).trim())
     else lookup(candidateQuery === value ? candidates[candidateIndex] || value : value, true)
@@ -536,7 +557,7 @@ KeyboardPanel {
           if (data.error) throw new Error("Lemma lookup failed")
           panel.complete(job, data)
         } catch (error) {
-          if (job.action !== "suggest" && (job.action !== "lookup" || job.serial === panel.nextLookup))
+          if (job.action !== "study" && job.action !== "suggest" && (job.action !== "lookup" || job.serial === panel.nextLookup))
             panel.statusKey = "error"
           if (job.action === "suggest" && job.value === panel.searchValue) panel.candidates = []
           if ((job.action === "suggest" && job.value === panel.searchValue) ||
@@ -1099,7 +1120,7 @@ KeyboardPanel {
       }
       PronunciationLine {
         visible: !!pronunciation.regional.ipa
-        text: pronunciation.regional.ipa || ""
+        text: [pronunciation.regional.ipa || ""].concat(pronunciation.regional.ipaAlternatives || []).join(", ")
         color: panel.subdued
         font.pixelSize: Style.space(12)
       }
@@ -1551,7 +1572,7 @@ KeyboardPanel {
             Layout.topMargin: Style.space(16)
             Layout.bottomMargin: Style.space(7)
             visible: !panel.libraryOpen && !panel.result.query
-            title: strings.t(panel.showingRecent ? "recent" : "suggestions")
+            title: strings.t(panel.showingRecent ? "recent" : panel.reverseMode ? "byMeaning" : "suggestions")
           }
           Label {
             Layout.fillWidth: true
@@ -1564,7 +1585,7 @@ KeyboardPanel {
           Label {
             Layout.fillWidth: true
             visible: panel.browsingSuggestions && !panel.candidates.length
-            text: strings.t("noSuggestions")
+            text: strings.t(panel.reverseMode ? panel.candidateHint || "describeWord" : "noSuggestions")
             lookupEnabled: false
             font.family: panel.bookFont
             color: panel.subdued
@@ -1740,6 +1761,18 @@ KeyboardPanel {
               }
             }
           }
+          Label {
+            Layout.fillWidth: true
+            Layout.topMargin: Style.space(8)
+            readonly property var phrase: panel.result.expression || ({})
+            visible: !!phrase.word
+            font.family: panel.bookFont
+            font.pixelSize: panel.bodySize
+            textFormat: Text.StyledText
+            text: visible ? "<a href='phrase' style='color:" + panel.foreground + "'>" +
+              Reading.escapeText(phrase.word) + "</a>  " + Reading.escapeText(phrase.definition) : ""
+            onLinkActivated: panel.lookup(phrase.word, true)
+          }
           Definition {
             Layout.fillWidth: true
             Layout.topMargin: Style.space(12)
@@ -1777,10 +1810,23 @@ KeyboardPanel {
                 text: [panel.result.frequency ? strings.t("frequency").arg(panel.result.frequency) : "",
                        panel.firstGroup.level ? strings.t("level").arg(panel.firstGroup.level) : ""].filter(Boolean).join("  ·  ")
               }
+              Label {
+                Layout.fillWidth: true
+                visible: !!text
+                text: (panel.studyMaterial.grammar || []).map(item => item.explanation).join(" ")
+                color: panel.subdued
+                font.family: panel.bookFont
+              }
+              Relation {
+                Layout.fillWidth: true
+                title: strings.t("forms")
+                words: panel.studyMaterial.inflections || []
+                targets: ({})
+              }
               Relation {
                 Layout.fillWidth: true
                 title: strings.t("phrases")
-                words: panel.result.expressions || []
+                words: (panel.result.expressions || []).concat(panel.relatedPhrases)
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
               }
               Relation {
@@ -1794,6 +1840,25 @@ KeyboardPanel {
                 title: strings.t("combinations")
                 words: panel.result.combinations || []
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
+              }
+              ColumnLayout {
+                Layout.fillWidth: true
+                visible: comparisons.count > 0
+                spacing: Style.space(7)
+                DetailHeading { title: strings.t("wordChoice") }
+                Repeater {
+                  id: comparisons
+                  model: (panel.studyMaterial.alternatives || []).filter(item =>
+                    item.definition !== panel.firstSense.definition && item.definition.length <= 145)
+                  delegate: Label {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    font.family: panel.bookFont
+                    font.pixelSize: panel.bodySize
+                    textFormat: Text.StyledText
+                    text: "<b>" + Reading.escapeText(modelData.word) + "</b>  " + Reading.escapeText(modelData.definition)
+                  }
+                }
               }
               UsageNote {
                 Layout.fillWidth: true

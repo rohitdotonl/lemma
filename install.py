@@ -33,7 +33,7 @@ def install():
         from lexcore import VERSION, LexCore
     except ImportError:
         raise SystemExit("Install LexCore first.") from None
-    if VERSION != 1 or not all(hasattr(LexCore, m) for m in ("study_words", "example_forms")):
+    if VERSION != 1 or not all(hasattr(LexCore, m) for m in ("study_words", "example_forms", "reverse", "study")):
         raise SystemExit("Update LexCore before installing Lemma.")
     with LexCore() as engine:
         if not engine.lookup("dictionary", limit=1).get("groups"):

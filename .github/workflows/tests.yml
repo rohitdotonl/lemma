@@ -21,6 +21,7 @@ jobs:
           path: lexcore
           persist-credentials: false
       - run: python3 lexcore/builders/public.py "$DICTIONARY_DATA"
+      - run: cd lexcore && python3 -m builders.discovery
       - run: python3 -m unittest discover -s tests
       - run: node --test tests/*.js
       - run: bash -n install.sh && python3 -m json.tool apps/omarchy/i18n/en.json >/dev/null

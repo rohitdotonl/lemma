@@ -43,6 +43,22 @@ class PanelTest(unittest.TestCase):
             self.assertEqual(result["groups"][0]["pos"], pos)
         self.assertEqual(self.request("library")["history"], ["draft"])
 
+    def test_reverse_suggestions_are_private(self):
+        self.assertEqual(self.request("suggest", "?")["hint"], "describeWord")
+        self.assertEqual(self.request("suggest", "?" + "a"*513)["hint"], "descriptionLong")
+        reply = self.request("suggest", "? fear of heights")
+        if self.engine.reverse("")["available"]:
+            self.assertEqual(reply["suggestions"][0], "acrophobia")
+        else:
+            self.assertEqual(reply["hint"], "indexMissing")
+        self.assertEqual(self.request("library")["history"], [])
+
+    def test_opening_details_does_not_record_a_visit(self):
+        sense = self.engine.lookup("bank", context="river")["groups"][0]["senses"][0]
+        card = self.request("study", "bank", sense["id"])["card"]
+        self.assertEqual(card["sense"]["id"], sense["id"])
+        self.assertFalse(self.request("library")["history"])
+
     def test_backspacing_after_no_match(self):
         original = self.request("suggest", "affect")
         self.assertIn("affect", original["suggestions"])
