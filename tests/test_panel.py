@@ -51,6 +51,17 @@ class PanelTest(unittest.TestCase):
             self.assertEqual(result["groups"][0]["pos"], pos)
         self.assertEqual(self.request("library")["history"], ["draft"])
 
+    def test_reverse_preview_keeps_part_of_speech(self):
+        if self.engine.data_profile != "enriched" or not self.engine.reverse("")["available"]:
+            self.skipTest("Needs enriched search")
+        result = self.request("suggest", "? a small portable timepiece")
+        self.assertIn("watch", result["suggestions"])
+        entry = self.request("revisit", "watch", result["definitions"]["watch"])
+        group = entry["groups"][0]
+        self.assertEqual([group["pos"]], result["parts"]["watch"])
+        self.assertIn("timepiece", group["senses"][0]["definition"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_reverse_suggestions_are_private(self):
         self.assertEqual(self.request("suggest", "?")["hint"], "describeWord")
         self.assertEqual(self.request("suggest", "?" + "a"*513)["hint"], "descriptionLong")
