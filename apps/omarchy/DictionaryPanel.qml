@@ -59,7 +59,7 @@ KeyboardPanel {
   function shortcut(key, keys) { return strings.t("shortcut").arg(strings.t(key)).arg(keys) }
 
   function snapshot() {
-    return {query: result.query, context: activeContext, pos: firstGroup.pos || "",
+    return {query: result.query, context: activeContext, pos: firstGroup.pos || "", senseId: firstSense.id || "",
             expanded: detailsOpen, y: loadedContent ? loadedContent.offset : 0}
   }
 
@@ -72,6 +72,7 @@ KeyboardPanel {
   function restore(state) {
     if (!state || !result.word) return
     selectedGroup = Math.max(0, groups.findIndex(g => g.pos === state.pos))
+    selectedSenseId = state.senseId || ""
     detailsOpen = !!state.expanded
     if (loadedContent) loadedContent.restoreOffset(state.y)
   }
@@ -182,7 +183,22 @@ KeyboardPanel {
   property int selectedGroup: 0
   readonly property int remaining: Math.max(0, groups.reduce((n, group) => n + group.senses.length, 0) - 1)
   readonly property var firstGroup: groups[selectedGroup] || ({})
-  readonly property var firstSense: (firstGroup.senses || [])[0] || ({})
+  property string selectedSenseId: ""
+  readonly property var readings: firstGroup.senses || []
+  readonly property int senseIndex: Navigation.readingIndex(readings, selectedSenseId)
+  readonly property var firstSense: readings[senseIndex] || ({})
+  readonly property bool canStep: opened && !libraryOpen && !showingRecent && readings.length > 1
+
+  function stepSense(delta) {
+    if (!canStep) return
+    const next = Navigation.nextIndex(senseIndex, delta, readings.length)
+    detailsOpen = false
+    fallback.reset()
+    speakingRegion = ""
+    selectedSenseId = readings[next].id
+    if (loadedContent) loadedContent.restoreOffset(0)
+  }
+
   readonly property bool hasMoreMeanings: groups.length > 1 || (firstGroup.senses || []).length > 1
   readonly property bool hasRelatedWords: (firstSense.synonyms || []).length > 0
     || (firstSense.antonyms || []).length > 0 || (firstSense.seeAlso || []).length > 0
@@ -226,6 +242,7 @@ KeyboardPanel {
 
   open: opened
   onResultChanged: {
+    selectedSenseId = ""
     selectedGroup = 0
     notice = ""
     speakingRegion = ""
@@ -1280,6 +1297,8 @@ KeyboardPanel {
     Shortcut { sequence: "Ctrl+L"; enabled: panel.opened; onActivated: { field.forceActiveFocus(); field.selectAll() } }
     Shortcut { sequence: "Ctrl+D"; enabled: panel.opened && !!panel.readingEntry.key && !panel.libraryOpen; onActivated: panel.enqueue((panel.showingRecent ? panel.daily.saved : panel.bookmarked) ? "remove" : "save", panel.readingEntry.key) }
     Shortcut { sequence: "Ctrl+C"; enabled: panel.opened && !!panel.result.key && !panel.libraryOpen && !field.selectedText; onActivated: panel.copyDefinition() }
+    Shortcut { sequence: "Alt+Up"; enabled: panel.canStep; onActivated: panel.stepSense(-1) }
+    Shortcut { sequence: "Alt+Down"; enabled: panel.canStep; onActivated: panel.stepSense(1) }
     Shortcut { sequence: "Alt+Left"; enabled: panel.opened; onActivated: panel.moveTrail(-1) }
     Shortcut { sequence: "Alt+Right"; enabled: panel.opened; onActivated: panel.moveTrail(1) }
 
@@ -1789,35 +1808,74 @@ KeyboardPanel {
             text: (panel.result.correction || panel.result.match === "spacing") ? strings.t("corrected").arg(panel.result.word || "").arg(panel.result.query || "") : strings.t("base").arg(panel.result.query || "")
             color: panel.subdued
           }
-          Label {
-            visible: panel.groups.length === 1
-            text: visible ? panel.posLabel(panel.firstGroup.pos).toLocaleLowerCase() : ""
-            font.family: panel.headwordFont
-            font.pixelSize: Style.space(17)
-            font.italic: true
-            color: panel.subdued
-          }
-          Flow {
+          RowLayout {
             Layout.fillWidth: true
-            visible: panel.groups.length > 1
-            spacing: Style.space(16)
-            Repeater {
-              model: panel.groups.length > 1 ? panel.groups : []
-              delegate: TextTab {
-                required property int index
-                required property var modelData
-                grammatical: true
-                current: panel.selectedGroup === index
-                text: panel.posLabel(modelData.pos).toLocaleLowerCase()
-                onClicked: {
-                  if (index === panel.selectedGroup) return
-                  panel.speakingRegion = ""
-                  panel.selectedGroup = index
-                  body.fadeEntry()
-                  panel.detailsOpen = false
-                  fallback.reset()
-                  scroll.contentY = 0
+            spacing: Style.space(4)
+            Label {
+              Layout.fillWidth: true
+              visible: panel.groups.length === 1
+              text: visible ? panel.posLabel(panel.firstGroup.pos).toLocaleLowerCase() : ""
+              font.family: panel.headwordFont
+              font.pixelSize: Style.space(17)
+              font.italic: true
+              color: panel.subdued
+            }
+            Flow {
+              Layout.fillWidth: true
+              visible: panel.groups.length > 1
+              spacing: Style.space(16)
+              Repeater {
+                model: panel.groups.length > 1 ? panel.groups : []
+                delegate: TextTab {
+                  required property int index
+                  required property var modelData
+                  grammatical: true
+                  current: panel.selectedGroup === index
+                  text: panel.posLabel(modelData.pos).toLocaleLowerCase()
+                  onClicked: {
+                    if (index === panel.selectedGroup) return
+                    panel.speakingRegion = ""
+                    panel.selectedSenseId = ""
+                    panel.selectedGroup = index
+                    body.fadeEntry()
+                    panel.detailsOpen = false
+                    fallback.reset()
+                    scroll.contentY = 0
+                  }
                 }
+              }
+            }
+            RowLayout {
+              visible: panel.readings.length > 1
+              spacing: 0
+              Action {
+                text: "‹"
+                tooltipText: panel.shortcut("previousMeaning", "Alt+Up")
+                onClicked: panel.stepSense(-1)
+              }
+              Label {
+                lookupEnabled: false
+                color: panel.subdued
+                font.family: panel.bookFont
+                font.pixelSize: panel.smallSize
+                readonly property string total: Commons.I18n.formatNumber(panel.readings.length)
+                text: strings.t("meaningPosition").arg(Commons.I18n.formatNumber(panel.senseIndex + 1)).arg(total)
+                horizontalAlignment: Text.AlignHCenter
+                Layout.preferredWidth: Math.ceil(positionWidth.advanceWidth)
+                TextMetrics {
+                  id: positionWidth
+                  font.family: panel.bookFont
+                  font.pixelSize: panel.smallSize
+                  text: strings.t("meaningPosition").arg("8".repeat(String(panel.readings.length).length))
+                    .arg(Commons.I18n.formatNumber(panel.readings.length))
+                }
+                wrapMode: Text.NoWrap
+                Accessible.name: text
+              }
+              Action {
+                text: "›"
+                tooltipText: panel.shortcut("nextMeaning", "Alt+Down")
+                onClicked: panel.stepSense(1)
               }
             }
           }
@@ -1939,7 +1997,7 @@ KeyboardPanel {
                       id: group
                       required property int index
                       required property var modelData
-                      readonly property var meanings: group.index === panel.selectedGroup ? modelData.senses.slice(1) : modelData.senses
+                      readonly property var meanings: Navigation.otherReadings(modelData.senses, group.index === panel.selectedGroup ? panel.senseIndex : -1)
                       Layout.fillWidth: true
                       visible: meanings.length > 0
                       spacing: Style.space(7)
@@ -1966,7 +2024,7 @@ KeyboardPanel {
                           Layout.fillWidth: true
                           Layout.topMargin: index > 0 ? Style.space(17) : 0
                           sense: modelData
-                          senseNumber: index + (group.index === panel.selectedGroup ? 2 : 1)
+                          senseNumber: Navigation.readingNumber(index, group.index === panel.selectedGroup ? panel.senseIndex : -1)
                         }
                       }
                     }

@@ -50,6 +50,8 @@ The sentence helps LexCore put the most likely meaning first. The enriched insta
 
 When a sentence contains an expression such as *banked on*, Lemma can show a link to *bank on* with its meaning. Try **turned | She turned the light off.** with enriched data. Lemma can recognise *turn off* even with words in between. Follow the link to open the previewed meaning. Expanded details include grammar explanations, word forms, related expressions and short comparisons of synonyms when the sources support them. Each regional pronunciation can show alternative vowel sounds.
 
+When a part of speech has several meanings, use **‹** and **›** beside the count to move through them. The definition, examples, related words and pronunciation change together. Moving past the end returns to the first meaning. Back and Forward remember your choice during the session. Switching meanings never creates a history entry.
+
 Double-click a word in the reading text to look it up using the surrounding sentence. Follow underlined links with one click. Use **Alt+Left** and **Alt+Right** to retrace your steps. The panel keeps up to 50 entries in memory with their reading positions.
 
 ## Home and Library
@@ -64,6 +66,7 @@ In **Library → History**, choose **Turn off history** to stop saving new looku
 
 | In the panel | Action |
 | --- | --- |
+| Alt+Up or Alt+Down | Previous or next meaning within the selected part of speech |
 | Ctrl+L | Select the search text |
 | Ctrl+D | Save or unsave the displayed word |
 | Ctrl+C | Copy the primary definition when no search text is selected |

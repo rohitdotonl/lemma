@@ -103,6 +103,17 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(card["sense"]["id"], sense["id"])
         self.assertFalse(self.request("library")["history"])
 
+    def test_details_follow_each_selected_reading(self):
+        result = self.request("revisit", "bank", "She walked along the river bank.")
+        group = next(g for g in result["groups"] if g["pos"] == "noun")
+        self.assertGreaterEqual(len(group["senses"]), 3)
+        for reading in group["senses"][:3]:
+            card = self.request("study", result["key"], reading["id"])["card"]
+            for field in ("id", "definition", "regions"):
+                self.assertEqual(card["sense"][field], reading[field])
+            self.assertEqual(card["sense"]["examples"][:3], reading["examples"])
+        self.assertFalse(self.request("library")["history"])
+
     def test_backspacing_after_no_match(self):
         original = self.request("suggest", "affect")
         self.assertIn("affect", original["suggestions"])

@@ -35,3 +35,21 @@ test('arrow navigation handles an empty or shortened list', () => {
     assert.equal(nav.nextIndex(0, 1, 0), -1)
     assert.equal(nav.nextIndex(112, 1, 3), 0)
 })
+
+test('stepping through readings keeps all other meanings and their numbers', () => {
+    const senses = [{id:'a'}, {id:'b'}, {id:'c'}]
+    for (const selected of [-1, 0, 1, 2]) {
+        const rest = nav.otherReadings(senses, selected)
+        assert.equal(rest.length, selected < 0 ? 3 : 2)
+        rest.forEach((sense, i) => {
+            assert.equal(nav.readingNumber(i, selected), senses.indexOf(sense) + 1)
+            assert.notEqual(senses.indexOf(sense), selected)
+        })
+    }
+    assert.equal(nav.readingIndex(senses, 'b'), 1)
+    assert.equal(nav.readingIndex([senses[1], senses[0]], 'b'), 0)
+    assert.equal(nav.readingIndex(senses, 'missing'), 0)
+    assert.equal(nav.readingIndex([], undefined), 0)
+    assert.equal(nav.nextIndex(2, 1, 3), 0)
+    assert.equal(nav.nextIndex(0, -1, 3), 2)
+})

@@ -25,3 +25,16 @@ function queue(pending, job) {
     const waiting = supersedes ? pending.filter(item => item.action !== "suggest") : pending
     return waiting.concat([job])
 }
+
+// Revisit by stable reading ID even if the engine returned a different order.
+function readingIndex(senses, id) {
+    return id ? Math.max(0, senses.findIndex(s => s.id === id)) : 0
+}
+
+function otherReadings(senses, selected) {
+    return senses.filter((_, index) => index !== selected)
+}
+
+function readingNumber(index, selected) {
+    return index + (selected >= 0 && index >= selected ? 2 : 1)
+}
