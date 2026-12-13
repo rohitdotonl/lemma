@@ -81,6 +81,8 @@ omarchy-shell lexcore.lemma open
 omarchy-shell lexcore.lemma lookupContext bank 'We sat on the river bank.'
 ```
 
+With a sentence, LexCore uses grammar and nearby words to choose a likely meaning. Try `lookupContext draft 'I will draft the report.'` for the verb and `lookupContext draft 'I sent the first draft of my essay.'` for the noun. Both lookups share a single History entry for *draft* when history is enabled. The sentence stays out of your library.
+
 ## Privacy
 
 Lemma has no account, analytics or cloud sync. Searches run locally. The app stores its library in `$XDG_DATA_HOME/omarchy-dictionary/library.sqlite3`, normally `~/.local/share/omarchy-dictionary/library.sqlite3`. The file is ordinary SQLite. Anyone with access to it can read the entries.

@@ -36,6 +36,13 @@ class PanelTest(unittest.TestCase):
             self.assertTrue(all(w.startswith(prefix) for w in reply["suggestions"]))
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_context_changes_reading_without_saving_sentence(self):
+        for sentence, pos in (("I will draft the report.", "verb"),
+                              ("I sent the first draft of my essay.", "noun")):
+            result = self.request("lookup", "draft", sentence)
+            self.assertEqual(result["groups"][0]["pos"], pos)
+        self.assertEqual(self.request("library")["history"], ["draft"])
+
     def test_backspacing_after_no_match(self):
         original = self.request("suggest", "affect")
         self.assertIn("affect", original["suggestions"])
