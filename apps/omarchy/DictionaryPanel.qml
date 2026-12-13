@@ -199,13 +199,15 @@ KeyboardPanel {
     if (loadedContent) loadedContent.restoreOffset(0)
   }
 
+  readonly property var formPronunciations: (firstGroup.formRegions || []).some(row => row.ipa || row.recording)
+    ? firstGroup.formRegions : []
   readonly property bool hasMoreMeanings: groups.length > 1 || (firstGroup.senses || []).length > 1
   readonly property bool hasRelatedWords: (firstSense.synonyms || []).length > 0
     || (firstSense.antonyms || []).length > 0 || (firstSense.seeAlso || []).length > 0
   readonly property var relatedPhrases: (result.phrases || []).map(row => row.word)
     .filter(word => !(result.combinations || []).includes(word) && !(result.expressions || []).includes(word)).slice(0, 4)
   readonly property bool hasDetails: relatedPhrases.length > 0 || (result.inflections || []).length > 0 || !!result.frequency || !!firstGroup.level || (result.expressions || []).length > 0 || (result.family || []).length > 0 || (result.combinations || []).length > 0
-    || !!firstSense.reference || hasMoreMeanings || hasRelatedWords || (result.origins || []).length > 0
+    || formPronunciations.length > 0 || !!firstSense.reference || hasMoreMeanings || hasRelatedWords || (result.origins || []).length > 0
     || !!(result.confused || {}).word
   property var result: ({})
   property var libraryData: ({})
@@ -1055,6 +1057,7 @@ KeyboardPanel {
     id: pronunciationList
     required property bool primary
     required property var regions
+    property string displayedWord: panel.readingEntry.word || ""
     readonly property var pending: fallback.target && fallback.target.ownerList === pronunciationList ? fallback.target : null
     visible: regions.length > 0
     spacing: Style.space(4)
@@ -1139,7 +1142,7 @@ KeyboardPanel {
         leftAlign: true
         horizontalPadding: 0
         verticalPadding: 0
-        tooltipText: pronunciation.playbackLabel + "\n" + strings.t("speak." + pronunciation.regional.region)
+        tooltipText: pronunciation.playbackLabel + (pronunciation.ownerList.primary ? "\n" + strings.t("speak." + pronunciation.regional.region) : "")
         Accessible.name: pronunciation.playing ? strings.t("playing").arg(pronunciation.regional.region) : pronunciation.playbackLabel
         onClicked: {
           if (fallback.activate(pronunciation, pronunciation.available)) {
@@ -1164,7 +1167,7 @@ KeyboardPanel {
       PronunciationLine {
         id: spelling
         visible: isAlternate
-        readonly property bool isAlternate: text !== panel.readingEntry.word
+        readonly property bool isAlternate: text !== pronunciation.ownerList.displayedWord
 
         function openEntry() {
           if (isAlternate) panel.lookup(text, true)
@@ -1940,6 +1943,24 @@ KeyboardPanel {
                 title: strings.t("forms")
                 words: panel.studyMaterial.inflections || []
                 targets: ({})
+              }
+              ColumnLayout {
+                Layout.fillWidth: true
+                visible: panel.formPronunciations.length > 0
+                spacing: Style.space(4)
+                Label {
+                  Layout.fillWidth: true
+                  font.family: panel.bookFont
+                  font.italic: true
+                  color: panel.subdued
+                  text: strings.t("pronunciationOf").arg(panel.result.query || "")
+                }
+                PronunciationList {
+                  Layout.fillWidth: true
+                  primary: false
+                  displayedWord: (panel.formPronunciations[0] || {}).spelling || ""
+                  regions: panel.formPronunciations
+                }
               }
               Relation {
                 Layout.fillWidth: true

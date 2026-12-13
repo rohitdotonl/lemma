@@ -78,6 +78,8 @@ In **Library → History**, choose **Turn off history** to stop saving new looku
 
 The full dictionary includes over 1.37 million words and expressions. Entries can include UK and US transcriptions, recordings, idioms, word frequencies and proficiency levels. The [data guide](https://github.com/rohitdotonl/lexcore#data-and-coverage) compares both editions.
 
+If you look up *went*, the entry for *go* shows its usual pronunciation. Expand the details to find **Pronunciation of went** when LexCore has a transcription or recording for that form. The voice shortcuts still speak the main headword.
+
 Install mpv to play Wikimedia recordings. For offline synthesized speech, install eSpeak NG and mpv. The compact edition has phonetic text where available and no recording links.
 
 A transcription can be available even when the recording cannot be matched to the meaning. For example, *offence* has different stress in sport and in the sense of wrongdoing. If a recording is unavailable, the first click shows a message. A second click on the same speaker within five seconds opens a YouTube search for the word and the selected British or American pronunciation.

@@ -103,6 +103,18 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(card["sense"]["id"], sense["id"])
         self.assertFalse(self.request("library")["history"])
 
+    def test_typed_form_and_base_have_separate_audio(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs Wiktionary pronunciation data")
+        result = self.request("revisit", "went")
+        group = result["groups"][0]
+        self.assertEqual(result["key"], "go")
+        self.assertEqual(result["query"], "went")
+        self.assertEqual({r["spelling"] for r in group["regions"]}, {"go"})
+        self.assertEqual({r["spelling"] for r in group["formRegions"]}, {"went"})
+        self.assertEqual(group["formRegions"], self.engine.pronounce("went")["regions"])
+        self.assertFalse(self.request("library")["history"])
+
     def test_details_follow_each_selected_reading(self):
         result = self.request("revisit", "bank", "She walked along the river bank.")
         group = next(g for g in result["groups"] if g["pos"] == "noun")
