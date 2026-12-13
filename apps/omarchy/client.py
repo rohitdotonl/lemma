@@ -60,6 +60,7 @@ def dispatch(engine, action, argument="", context=""):
             hits = reply["results"]
             return {"suggestions": [hit["word"] for hit in hits],
                     "parts": {hit["word"]: [hit["pos"]] for hit in hits},
+                    "definitions": {hit["word"]: hit["definition"] for hit in hits},
                     "hint": "noConcept" if reply["available"] else "indexMissing"}
         return engine.suggest(argument)
     key = normalized(argument)

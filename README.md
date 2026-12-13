@@ -16,7 +16,9 @@ curl -fsSL https://raw.githubusercontent.com/rohitdotonl/lemma/main/install.sh |
 
 The [installer](install.sh) downloads Lemma and LexCore from GitHub, builds the indexes on your computer and adds the book icon to your bar. Updates preserve your plugin ID, bar position and bookmarks.
 
-A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The three finished indexes use about 842 MB, including the offline search index. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
+A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The three finished indexes use about 872 MB, including the offline search index. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
+
+For optional offline semantic ranking, replace `| bash` in the install command with `| bash -s -- --semantic`. This downloads about 31 MB of pinned [MinishLab English embeddings](https://huggingface.co/minishlab/potion-base-8M) and builds a local search index. Allow about 42 MiB of additional disk space for the full edition or 35 MiB for compact. Once installed, ordinary updates reuse the model. No account, hosted inference or API key is required.
 
 Run the same command to update the code and verify your existing indexes. To upgrade an older compact installation, replace `| bash` with `| bash -s -- --full` in the command above. For a smaller first install, use `| bash -s -- --compact` for Open English Wordnet alone (about 160 MiB).
 
@@ -26,7 +28,7 @@ To review the code first, read the script and the Python installers in [Lemma](i
 
 Click the book icon and start typing. Suggestions appear from the first letter, with parts of speech beside each word. Type more letters to narrow the list. Use **↑** and **↓** to choose a suggestion and **Enter** to open it. If the list is empty, press **Enter** to check the spelling.
 
-If you remember the meaning but have forgotten the word, type **?** followed by a description. Try `? fear of heights` for *acrophobia* or `? person who collects stamps` for *philatelist*. Use the arrow keys to choose a match. Enter opens the highlighted word or the first result. Descriptions are processed on this device and stay out of History. Only opening a word can record a visit. Results depend on local definitions and can include partial matches.
+If you remember the meaning but have forgotten the word, type **?** followed by a description. Try `? fear of heights` for *acrophobia* or `? person who collects stamps` for *philatelist*. Use the arrow keys to choose a match. Enter opens the highlighted word or the first result. Each match includes a brief definition. Lemma uses that definition to open the relevant sense. Descriptions are processed on this device and stay out of History. Only opening a word can record a visit. Results depend on local definitions and can include partial matches.
 
 For a word with several meanings, add a vertical bar and the sentence where you found it.
 
@@ -95,7 +97,7 @@ Lemma has no account, analytics or cloud sync. Searches run locally. The app sto
 - **One timestamp per word.** Look up *bank* three times and History keeps one row with the latest time. A spelling correction uses the corrected word. When upgrading, Lemma resolves your previous searches against the installed dictionary, drops misses and merges duplicates. Bookmarks keep their own dates.
 - **Retention.** History is on by default. Your preference, history and bookmarks stay on this device. History and bookmarks have no automatic expiry. With history off, navigation still works within the open panel and the reading trail is discarded when you close it. Home shows up to three recent words. Forgetting a word in History keeps its bookmark, and removing a bookmark keeps the history entry.
 - **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence in memory for navigation. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
-- **Network requests.** Installation and updates contact GitHub. The full build also contacts Kaikki, en-word.net, Tatoeba, EnglishCue and GitHub’s raw file service. The compact build only needs en-word.net for its data. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
+- **Network requests.** Installation and updates contact GitHub. The full build also contacts Kaikki, en-word.net, Tatoeba, EnglishCue and GitHub’s raw file service. The base compact build needs en-word.net for its data. The optional semantic installer also contacts Hugging Face for model files. Searches and context sentences remain on this device. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
 - **External search.** Only the second speaker click described above sends a pronunciation query to YouTube through your default browser. The query includes the word and accent. Your browser and YouTube may retain it.
 
 ## Troubleshooting

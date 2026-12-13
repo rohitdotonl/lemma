@@ -85,6 +85,13 @@ Sonic by Bill Cox (Apache 2.0), https://github.com/waywardgeek/sonic
 Legacy local packages from Arch Linux ARM. New builds use system voices. No voice service required.
 Editorial examples and alternate readings were added for selected senses.
 
+Optional local semantic search
+MinishLab, potion-base-8M (Model2Vec), model card licensed MIT.
+https://huggingface.co/minishlab/potion-base-8M/tree/bf8b056651a2c21b8d2565580b8569da283cab23
+The installer verifies model.safetensors and vocab.txt. LexCore computes
+local vector representations of the dictionary definitions. See
+sources/model2vec.txt in the LexCore installation for the MIT notice.
+
 Lemma typefaces
 EB Garamond and Source Serif 4, variable Latin upright and italic fonts from
 Fontsource, decompressed from WOFF2 for Qt. Both use the SIL Open Font License 1.1.

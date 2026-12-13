@@ -4,9 +4,11 @@ install_lemma() (
     set -euo pipefail
     if (( EUID == 0 )); then echo "Run as your regular user." >&2; exit 1; fi
     mode=${1:---auto}
+    features=()
     case "$mode" in
         --auto|--full|--compact) ;;
-        *) echo "Use --full or --compact" >&2; exit 2 ;;
+        --semantic) mode=--auto; features=(--semantic) ;;
+        *) echo "Use --full, --compact or --semantic" >&2; exit 2 ;;
     esac
     unset PYTHONPATH PYTHONHOME DICTIONARY_DATA
     /usr/bin/python3 -c 'import sys, site; sys.exit(0 if sys.version_info >= (3,11) and site.ENABLE_USER_SITE else "System Python 3.11+ with user packages is required.")'
@@ -18,7 +20,7 @@ install_lemma() (
         git clone --quiet --depth 1 --branch main "https://github.com/rohitdotonl/$repo.git" "$work/$repo"
     done
     omarchy-plugin-validate "$work/lemma/apps/omarchy"
-    /usr/bin/python3 "$work/lexcore/install.py" "$mode"
+    /usr/bin/python3 "$work/lexcore/install.py" "$mode" "${features[@]}"
     target=$(/usr/bin/python3 "$work/lemma/install.py")
     omarchy-plugin-validate "$target"
     id=${target##*/}

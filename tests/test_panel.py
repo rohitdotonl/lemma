@@ -49,6 +49,7 @@ class PanelTest(unittest.TestCase):
         reply = self.request("suggest", "? fear of heights")
         if self.engine.reverse("")["available"]:
             self.assertEqual(reply["suggestions"][0], "acrophobia")
+            self.assertIn("heights", reply["definitions"]["acrophobia"].lower())
         else:
             self.assertEqual(reply["hint"], "indexMissing")
         self.assertEqual(self.request("library")["history"], [])

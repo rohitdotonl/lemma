@@ -197,6 +197,8 @@ KeyboardPanel {
   property var candidates: []
   property var candidateParts: ({})
   property string candidateHint: ""
+  property var candidateDefinitions: ({})
+  property int submitMeaning: -1
   readonly property bool reverseMode: !libraryOpen && searchValue.trim().startsWith("?")
   property int candidateIndex: -1
   property var trail: []
@@ -410,10 +412,13 @@ KeyboardPanel {
         if (fromHome && loadedContent) loadedContent.fadeSuggestions()
         releaseHeight.after(32)
         candidateQuery = job.value
+        candidateDefinitions = data.definitions || ({})
         candidateHint = data.hint || ""
         candidateParts = data.parts || ({})
         candidates = data.suggestions || []
         candidateIndex = -1
+        if (reverseMode && submitMeaning === job.serial && candidates.length)
+          openCandidate(candidates[0])
       }
     } else if (job.action === "lookup" && job.serial === nextLookup) {
       releaseHeight.after(32)
@@ -479,7 +484,7 @@ KeyboardPanel {
     }
     saveDraft()
     statusKey = ""
-    if (text.includes("|")) {
+    if (!reverseMode && text.includes("|")) {
       showingRecent = false
       candidates = []
       clearResult()
@@ -490,6 +495,11 @@ KeyboardPanel {
     suggestTimer.restart()
   }
 
+  function openCandidate(word) {
+    // Rank the entry using the dictionary gloss. Keep the description out of the trail.
+    lookup(word, true, reverseMode ? candidateDefinitions[word] || "" : "")
+  }
+
   function submitSearch(value) {
     if (libraryOpen) {
       const selected = libraryWords[Math.max(0, candidateIndex)]
@@ -497,8 +507,11 @@ KeyboardPanel {
       return
     }
     if (value.trim().startsWith("?")) {
-      if (value === candidateQuery && candidates.length) lookup(candidates[Math.max(0, candidateIndex)], true)
-      else suggest(value)
+      if (value === candidateQuery && candidates.length) openCandidate(candidates[Math.max(0, candidateIndex)])
+      else {
+        suggest(value)
+        submitMeaning = nextLookup
+      }
       return
     }
     const at = value.indexOf("|")
@@ -524,7 +537,7 @@ KeyboardPanel {
 
   property Timer suggestionTimerObject: Timer {
     id: suggestTimer
-    interval: 45
+    interval: panel.reverseMode ? 140 : 45
     onTriggered: if (panel.opened && panel.searchValue && !panel.libraryOpen)
       panel.enqueue("suggest", panel.searchValue, panel.nextLookup, false)
   }
@@ -1629,7 +1642,7 @@ KeyboardPanel {
               Accessible.selected: selected
               onSelectedChanged: if (selected) Qt.callLater(function() { body.revealFocusedAction(suggestion) })
               onActiveFocusChanged: if (activeFocus) body.revealFocusedAction(suggestion)
-              onClicked: panel.lookup(modelData, true)
+              onClicked: panel.openCandidate(modelData)
               Keys.onReturnPressed: clicked()
               Keys.onEnterPressed: clicked()
               HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -1668,7 +1681,7 @@ KeyboardPanel {
                   Layout.fillWidth: true
                   lookupEnabled: false
                   visible: !panel.libraryOpen
-                  text: suggestion.parts
+                  text: panel.reverseMode ? panel.candidateDefinitions[suggestion.modelData] || suggestion.parts : suggestion.parts
                   font.family: panel.bookFont
                   font.pixelSize: panel.smallSize
                   font.italic: true
