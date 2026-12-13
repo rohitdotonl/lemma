@@ -189,7 +189,7 @@ KeyboardPanel {
   readonly property var relatedPhrases: (result.phrases || []).map(row => row.word)
     .filter(word => !(result.combinations || []).includes(word) && !(result.expressions || []).includes(word)).slice(0, 4)
   readonly property bool hasDetails: relatedPhrases.length > 0 || (result.inflections || []).length > 0 || !!result.frequency || !!firstGroup.level || (result.expressions || []).length > 0 || (result.family || []).length > 0 || (result.combinations || []).length > 0
-    || !!firstSense.summary || hasMoreMeanings || hasRelatedWords || (result.origins || []).length > 0
+    || !!firstSense.reference || hasMoreMeanings || hasRelatedWords || (result.origins || []).length > 0
     || !!(result.confused || {}).word
   property var result: ({})
   property var libraryData: ({})
@@ -905,6 +905,9 @@ KeyboardPanel {
     required property var sense
     property bool primary: false
     property int senseNumber: 0
+    property bool explaining: false
+    readonly property string explanationText: Reading.explanation(sense)
+    onSenseChanged: explaining = false
     spacing: Style.space(8)
 
     Label {
@@ -925,7 +928,7 @@ KeyboardPanel {
 
       Label {
         Layout.fillWidth: true
-        text: (definition.primary && !panel.detailsOpen && definition.sense.summary) || definition.sense.definition || ""
+        text: (definition.primary && !panel.detailsOpen && definition.sense.reference && definition.sense.reference.definition) || definition.sense.definition || ""
         font.family: panel.bookFont
         font.pixelSize: definition.primary ? Style.space(18) : panel.headingSize
         font.variableAxes: ({ "wght": definition.primary ? 550 : 500 })
@@ -938,6 +941,21 @@ KeyboardPanel {
         font.italic: true
         color: panel.subdued
         font.pixelSize: panel.smallSize
+      }
+      Action {
+        visible: !!definition.explanationText
+        horizontalPadding: 0
+        foreground: panel.subdued
+        text: definition.explaining ? strings.t("hideExplanation") : strings.t("explainSimply")
+        onClicked: definition.explaining = !definition.explaining
+      }
+      Label {
+        Layout.fillWidth: true
+        visible: definition.explaining && !!text
+        text: definition.explanationText
+        font.family: panel.bookFont
+        font.pixelSize: panel.headingSize
+        font.italic: true
       }
       ExampleBlock {
         Layout.fillWidth: true

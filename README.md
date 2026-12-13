@@ -6,6 +6,12 @@ Look up a word without leaving the sentence you’re reading. Select a word in a
 
 [LexCore](https://github.com/rohitdotonl/lexcore) handles searches on your computer. Once installed, Lemma works offline for definitions, suggestions, examples, saved words, and history.
 
+## Two ways to read a meaning
+
+The dictionary definition stays in place. Choose **Explain simply** under a meaning to reveal a second explanation in plain English. Choose **Hide explanation** to fold it away. Try *meticulous* or compare the different meanings of *resilient* with the enriched database. Each meaning opens independently. Following another word resets the explanation.
+
+The action appears only when LexCore provides an explanation for that reading. LexCore simplifies some fixed wording directly. Other explanations come from Simple English Wiktionary or AI-written paraphrases prepared in advance. See the [coverage report](https://github.com/rohitdotonl/lexcore#measured-baseline-and-next-steps). They can miss nuances. The action works offline and doesn’t record another visit or send your text anywhere. Older engines and some databases may have no explanations.
+
 ## Install or update
 
 Run this in a terminal inside your Omarchy session as your regular user. You’ll need Git, curl, Bash and system Python 3.11 or newer with user packages enabled.

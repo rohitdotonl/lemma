@@ -29,6 +29,14 @@ class PanelTest(unittest.TestCase):
     def request(self, action, value="", context=""):
         return client.dispatch(self.engine, action, value, context)
 
+    def test_explanation_travels_with_reading(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs enriched definitions")
+        row = self.request("revisit", "meticulous")["groups"][0]["senses"][0]
+        self.assertIn("details", row["explanation"]["text"])
+        self.assertNotEqual(row["definition"], row["explanation"]["text"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_typing_from_first_letter_does_not_record_visits(self):
         for prefix in ("f", "fr", "fre", "free", "fre", "f"):
             reply = self.request("suggest", prefix)

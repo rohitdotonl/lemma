@@ -49,3 +49,11 @@ function at(text, pos) {
     }
     return null
 }
+
+// Unscreened learner matches and summaries can describe a different reading.
+function explanation(sense) {
+    var text = sense && sense.explanation && sense.explanation.text
+    if (typeof text !== "string" || sense.reference || sense.inflection)
+        return ""
+    return text.trim() === (sense.definition || "").trim() ? "" : text.trim()
+}
