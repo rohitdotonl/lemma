@@ -44,7 +44,7 @@ bank | I deposited cash at the bank.
 give up
 ```
 
-The sentence helps LexCore put the most likely meaning first. Choose a part of speech to switch readings. Expand the entry for other meanings, related words and details where available. Each meaning shows up to three examples.
+The sentence helps LexCore put the most likely meaning first. The enriched installation uses the surrounding words to distinguish parts of speech, such as *book* in “Please book the room” and “I read the book”. With optional semantic search installed, LexCore also checks how closely the sentence matches individual examples. Both run offline. See [measured results and limitations](https://github.com/rohitdotonl/lexcore#how-the-sentence-ranker-works). Choose a part of speech to switch readings. Expand the entry for other meanings, related words and details where available. Each meaning shows up to three examples.
 
 When a sentence contains an expression such as *banked on*, Lemma can show a link to *bank on* with its meaning. Expanded details include grammar explanations, word forms, related expressions and short comparisons of synonyms when the sources support them. Each regional pronunciation can show alternative vowel sounds.
 
