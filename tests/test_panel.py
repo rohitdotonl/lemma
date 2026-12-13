@@ -62,6 +62,18 @@ class PanelTest(unittest.TestCase):
         self.assertIn("timepiece", group["senses"][0]["definition"])
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_follow_separated_phrase(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs separability labels")
+        entry = self.request("revisit", "woke", "She woke him up.")
+        phrase = entry["expression"]
+        self.assertEqual(phrase["word"], "wake up")
+        selected = self.request("revisit", phrase["word"], phrase["definition"])
+        first = selected["groups"][0]["senses"][0]
+        self.assertEqual(phrase["id"], first["id"])
+        self.assertIn("separable", first["tags"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_reverse_suggestions_are_private(self):
         self.assertEqual(self.request("suggest", "?")["hint"], "describeWord")
         self.assertEqual(self.request("suggest", "?" + "a"*513)["hint"], "descriptionLong")

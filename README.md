@@ -46,7 +46,7 @@ give up
 
 The sentence helps LexCore put the most likely meaning first. The enriched installation uses the surrounding words to distinguish parts of speech, such as *book* in “Please book the room” and “I read the book”. With optional semantic search installed, LexCore also checks how closely the sentence matches individual examples. Both run offline. See [measured results and limitations](https://github.com/rohitdotonl/lexcore#how-the-sentence-ranker-works). Choose a part of speech to switch readings. Expand the entry for other meanings, related words and details where available. Each meaning shows up to three examples.
 
-When a sentence contains an expression such as *banked on*, Lemma can show a link to *bank on* with its meaning. Expanded details include grammar explanations, word forms, related expressions and short comparisons of synonyms when the sources support them. Each regional pronunciation can show alternative vowel sounds.
+When a sentence contains an expression such as *banked on*, Lemma can show a link to *bank on* with its meaning. Try **turned | She turned the light off.** with enriched data. Lemma can recognise *turn off* even with words in between. Follow the link to open the previewed meaning. Expanded details include grammar explanations, word forms, related expressions and short comparisons of synonyms when the sources support them. Each regional pronunciation can show alternative vowel sounds.
 
 Double-click a word in the reading text to look it up using the surrounding sentence. Follow underlined links with one click. Use **Alt+Left** and **Alt+Right** to retrace your steps. The panel keeps up to 50 entries in memory with their reading positions.
 

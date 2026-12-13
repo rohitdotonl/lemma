@@ -1802,7 +1802,7 @@ KeyboardPanel {
             textFormat: Text.StyledText
             text: visible ? "<a href='phrase' style='color:" + panel.foreground + "'>" +
               Reading.escapeText(phrase.word) + "</a>  " + Reading.escapeText(phrase.definition) : ""
-            onLinkActivated: panel.lookup(phrase.word, true)
+            onLinkActivated: panel.lookup(phrase.word, true, phrase.definition)
           }
           Definition {
             Layout.fillWidth: true
