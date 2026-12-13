@@ -929,7 +929,33 @@ KeyboardPanel {
 
       Label {
         Layout.fillWidth: true
-        text: (definition.primary && !panel.detailsOpen && definition.sense.reference && definition.sense.reference.definition) || definition.sense.definition || ""
+        id: gloss
+        readonly property string baseWord: definition.sense.baseWord || ""
+        readonly property string wording: (definition.primary && !panel.detailsOpen && definition.sense.reference && definition.sense.reference.definition) || definition.sense.definition || ""
+        textFormat: baseWord ? Text.StyledText : Text.PlainText
+        text: baseWord ? Reading.formGloss(wording, baseWord) : wording
+        linkColor: panel.foreground
+        function followBase() {
+          if (baseWord) panel.lookup(baseWord, true, panel.activeContext)
+        }
+        onLinkActivated: followBase()
+        HoverHandler {
+          enabled: !!gloss.hoveredLink
+          cursorShape: Qt.PointingHandCursor
+        }
+        activeFocusOnTab: !!baseWord
+        Accessible.role: baseWord ? Accessible.Link : Accessible.StaticText
+        Accessible.name: wording
+        Accessible.onPressAction: followBase()
+        Keys.onReturnPressed: followBase()
+        Keys.onEnterPressed: followBase()
+        onActiveFocusChanged: if (activeFocus && panel.loadedContent) panel.loadedContent.revealFocusedAction(gloss)
+        Rectangle {
+          anchors.fill: parent
+          visible: gloss.activeFocus
+          color: "transparent"
+          border.color: panel.subdued
+        }
         font.family: panel.bookFont
         font.pixelSize: definition.primary ? Style.space(18) : panel.headingSize
         font.variableAxes: ({ "wght": definition.primary ? 550 : 500 })

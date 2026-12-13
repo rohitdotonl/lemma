@@ -51,6 +51,18 @@ class PanelTest(unittest.TestCase):
             self.assertEqual(result["groups"][0]["pos"], pos)
         self.assertEqual(self.request("library")["history"], ["draft"])
 
+    def test_form_link_preserves_the_context_and_original_entry(self):
+        if self.engine.data_profile != "enriched" or not self.engine.reverse("")["vectors"]:
+            self.skipTest("Needs enriched data with semantic ranking")
+        sentence = "He broke the glass."
+        result = self.request("lookup", "broke", sentence)
+        sense = result["groups"][0]["senses"][0]
+        self.assertEqual(sense["baseWord"], "break")
+        self.assertEqual(self.request("library")["history"], ["broke"])
+        target = self.request("lookup", sense["baseWord"], sentence)
+        self.assertIn("fracture", target["groups"][0]["senses"][0]["definition"])
+        self.assertEqual(self.request("library")["history"], ["break", "broke"])
+
     def test_reverse_preview_keeps_part_of_speech(self):
         if self.engine.data_profile != "enriched" or not self.engine.reverse("")["available"]:
             self.skipTest("Needs enriched search")

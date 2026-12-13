@@ -27,3 +27,7 @@ assert.equal(reading.exampleHeading(['A.', 'B.'], {'A.': 'lexcore-ai', 'B.': 'le
 assert.equal(reading.exampleHeading(['A.'], {'A.': 'wiktionary'}), 'examples')
 assert.equal(reading.exampleHeading(['A.'], undefined), 'examples')
 assert.equal(reading.exampleHeading([], {}), 'examples')
+
+assert.equal(reading.formGloss('simple past of break', 'break'), 'simple past of <a href="base">break</a>')
+assert.equal(reading.formGloss('A & B <test> of go', 'go'), 'A &amp; B &lt;test&gt; of <a href="base">go</a>')
+assert.equal(reading.formGloss('plural of cats', 'cat'), 'plural of cats')

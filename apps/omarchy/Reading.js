@@ -62,3 +62,8 @@ function exampleHeading(examples, sources) {
   return examples.length && sources && examples.every(line => sources[line] === "lexcore-ai")
     ? "practiceExamples" : "examples"
 }
+
+function formGloss(text, word) {
+    if (!word || !text.endsWith(" " + word)) return escapeText(text)
+    return escapeText(text.slice(0, -word.length)) + '<a href="base">' + escapeText(word) + '</a>'
+}
