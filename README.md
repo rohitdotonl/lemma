@@ -75,7 +75,7 @@ The full dictionary includes over 1.37 million words and expressions. Entries ca
 
 Install mpv to play Wikimedia recordings. For offline synthesized speech, install eSpeak NG and mpv. The compact edition has phonetic text where available and no recording links.
 
-If a recording is unavailable, the first click shows a message. A second click on the same speaker within five seconds opens a YouTube search for the word and the selected British or American pronunciation.
+A transcription can be available even when the recording cannot be matched to the meaning. For example, *offence* has different stress in sport and in the sense of wrongdoing. If a recording is unavailable, the first click shows a message. A second click on the same speaker within five seconds opens a YouTube search for the word and the selected British or American pronunciation.
 
 ## Optional keyboard shortcuts
 
