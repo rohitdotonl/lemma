@@ -152,6 +152,16 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(self.request("recent")["history"], ["bank", "read", "give"])
         self.assertIn("noun", self.request("recent")["parts"]["bank"])
 
+    def test_practice_examples_keep_source_in_daily_preview(self):
+        from apps.omarchy.daily import daily_preview
+        sentence = "An example for the daily preview."
+        result = self.engine.lookup("book", limit=1)
+        result["groups"][0]["senses"][0].update(
+            examples=[sentence], exampleSources={sentence: "lexcore-ai"}, source="wiktionary")
+        preview = daily_preview(self.engine, result)
+        self.assertEqual(preview["examples"], [sentence])
+        self.assertEqual(preview["exampleSources"], {sentence: "lexcore-ai"})
+
     def test_daily_entry(self):
         recent = self.request("recent")
         self.assertEqual(recent["history"], [])

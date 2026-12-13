@@ -22,3 +22,8 @@ assert.equal(reading.explanation({definition: 'Same.', explanation: {text: ' Sam
 assert.equal(reading.explanation({inflection: true, explanation: {text: 'Wrong.'}}), '')
 assert.equal(reading.explanation({definition: 'Gloss.', explanation: {text: 'Clear.'}}), 'Clear.')
 assert.equal(reading.explanation({}), '')
+
+assert.equal(reading.exampleHeading(['A.', 'B.'], {'A.': 'lexcore-ai', 'B.': 'lexcore-ai'}), 'practiceExamples')
+assert.equal(reading.exampleHeading(['A.'], {'A.': 'wiktionary'}), 'examples')
+assert.equal(reading.exampleHeading(['A.'], undefined), 'examples')
+assert.equal(reading.exampleHeading([], {}), 'examples')

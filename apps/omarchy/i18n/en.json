@@ -63,6 +63,10 @@
   "saved.empty": "Save words to revisit them here.",
   "pronunciation": "Pronunciation",
   "relatedWords": "Related words",
+  "practiceExamples": {
+    "one": "AI-written example",
+    "other": "AI-written examples"
+  },
   "examples": {
     "one": "Example",
     "other": "Examples"

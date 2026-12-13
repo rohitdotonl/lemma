@@ -19,6 +19,7 @@ def daily_preview(engine, result):
         "key": result["key"], "word": result["word"], "pos": group["pos"],
         "definition": sense.get("summary") or sense["definition"],
         "examples": [sentence] if sentence else [],
+        "exampleSources": {sentence: sense.get("exampleSources", {}).get(sentence)} if sentence else {},
         "exampleForms": engine.example_forms(result) if sentence else [],
         "regions": sense.get("regions", []), "audio": bool(shutil.which("mpv")),
     }

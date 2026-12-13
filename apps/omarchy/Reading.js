@@ -57,3 +57,8 @@ function explanation(sense) {
         return ""
     return text.trim() === (sense.definition || "").trim() ? "" : text.trim()
 }
+
+function exampleHeading(examples, sources) {
+  return examples.length && sources && examples.every(line => sources[line] === "lexcore-ai")
+    ? "practiceExamples" : "examples"
+}

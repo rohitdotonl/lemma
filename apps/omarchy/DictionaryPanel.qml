@@ -866,12 +866,13 @@ KeyboardPanel {
   component ExampleBlock: ColumnLayout {
     id: block
     required property var examples
+    required property var sources
     visible: examples.length > 0
     spacing: Style.space(8)
     SectionHeading {
       Layout.fillWidth: true
       Layout.topMargin: Style.space(10)
-      title: strings.tn("examples", block.examples.length)
+      title: strings.tn(Reading.exampleHeading(block.examples, block.sources), block.examples.length)
     }
     Repeater {
       model: block.examples
@@ -959,6 +960,7 @@ KeyboardPanel {
       }
       ExampleBlock {
         Layout.fillWidth: true
+        sources: definition.sense.exampleSources || ({})
         examples: (definition.sense.examples || []).slice(0, 3)
       }
       ColumnLayout {
@@ -1563,6 +1565,7 @@ KeyboardPanel {
           }
           ExampleBlock {
             Layout.fillWidth: true
+            sources: panel.daily.exampleSources || ({})
             examples: panel.daily.examples || []
           }
           PronunciationList {
