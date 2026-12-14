@@ -107,3 +107,14 @@ function comparisonText(item) {
     const note = labels.length ? "<i>" + escapeText(labels.join(", ")) + "</i>  " : ""
     return '<a href="comparison"><b>' + escapeText(item.word) + "</b></a>  " + note + escapeText(item.definition)
 }
+
+// Only link a reading that can be reached with the existing Next control.
+function alternative(group, current) {
+    if (!group || !group.alternativeId || !group.senses || group.senses.length < 2)
+        return ""
+    var first = group.senses[0], second = group.senses[1]
+    if (first.id !== current || second.id !== group.alternativeId ||
+        first.reference || second.reference || first.inflection || second.inflection)
+        return ""
+    return second.definition || ""
+}

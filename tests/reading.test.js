@@ -45,3 +45,12 @@ assert.equal(reading.at(triple, triple.lastIndexOf('book')).context, 'I will boo
 assert.equal(reading.at('They book a book.', 5).context, 'They book a book')
 assert.equal(reading.at('Run, run home!', 0).context, 'Run, run home')
 assert.equal(reading.at('We ate, and then left.', 4).context, 'We ate, and then left')
+
+const close = {alternativeId:'b', senses:[{id:'a'}, {id:'b', definition:'To move <quickly> & quietly.'}]}
+assert.equal(reading.escapeText(reading.alternative(close, 'a')), 'To move &lt;quickly&gt; &amp; quietly.')
+assert.equal(reading.alternative(close, 'b'), '')
+assert.equal(reading.alternative({...close, alternativeId:'stale'}, 'a'), '')
+assert.equal(reading.alternative({senses:close.senses}, 'a'), '')
+assert.equal(reading.alternative({...close, senses:close.senses.slice(0,1)}, 'a'), '')
+close.senses[1].reference = {}
+assert.equal(reading.alternative(close, 'a'), '')

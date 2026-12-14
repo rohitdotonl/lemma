@@ -1044,6 +1044,42 @@ KeyboardPanel {
         sources: definition.sense.exampleSources || ({})
         examples: (definition.sense.examples || []).slice(0, 3)
       }
+      Label {
+        id: alternative
+        Layout.fillWidth: true
+        Layout.topMargin: Style.space(8)
+        readonly property string wording: definition.primary && panel.activeContext && !panel.detailsOpen
+          && !panel.result.expression ? Reading.alternative(panel.firstGroup, definition.sense.id) : ""
+        visible: !!wording
+        font.family: panel.bookFont
+        font.pixelSize: panel.bodySize
+        color: panel.subdued
+        linkColor: panel.foreground
+        textFormat: Text.StyledText
+        text: visible ? "<i>" + Reading.escapeText(strings.t("alsoPossible")) + "</i>  <a href='next'>" +
+          Reading.escapeText(wording) + "</a>" : ""
+        function follow() {
+          if (visible && wording) panel.stepSense(1)
+        }
+        onLinkActivated: follow()
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Link
+        Accessible.name: strings.t("alsoPossible") + " " + wording
+        Accessible.onPressAction: follow()
+        Keys.onReturnPressed: follow()
+        Keys.onEnterPressed: follow()
+        onActiveFocusChanged: if (activeFocus && panel.loadedContent) panel.loadedContent.revealFocusedAction(alternative)
+        HoverHandler {
+          enabled: !!alternative.hoveredLink
+          cursorShape: Qt.PointingHandCursor
+        }
+        Rectangle {
+          anchors.fill: parent
+          visible: alternative.activeFocus
+          color: "transparent"
+          border.color: panel.subdued
+        }
+      }
       ColumnLayout {
         Layout.fillWidth: true
         Layout.topMargin: Style.space(12)
