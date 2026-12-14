@@ -53,3 +53,15 @@ test('stepping through readings keeps all other meanings and their numbers', () 
     assert.equal(nav.nextIndex(2, 1, 3), 0)
     assert.equal(nav.nextIndex(0, -1, 3), 2)
 })
+
+test('a comparison selects its exact reading without changing a previous visit', () => {
+    const previous = {query:'fast',context:'',pos:'verb',senseId:'abstain',y:80}
+    const groups = [{pos:'verb',senses:[{id:'abstain'}]}, {pos:'adj',senses:[{id:'firm'},{id:'speed'}]}]
+    const trail = nav.visit([previous], 0, 'fast', '', 'speed', groups)
+    assert.equal(trail.length, 2)
+    assert.equal(trail[0].senseId, 'abstain')
+    assert.equal(trail[1].pos, 'adj')
+    assert.equal(trail[1].senseId, 'speed')
+    assert.equal(trail[1].y, 0)
+    assert.equal(nav.visit([], -1, 'fast', '', 'missing', groups)[0].senseId, undefined)
+})

@@ -10,7 +10,17 @@ function nextIndex(current, delta, count) {
     return (current + delta + count) % count
 }
 
-function visit(trail, index, query, context) {
+function visit(trail, index, query, context, targetId, groups) {
+    // Follow the comparison's exact sense even after an earlier visit to a
+    // different reading of the word. Ignore stale IDs after a data update.
+    if (targetId && groups) {
+        const group = groups.find(g => g.senses.some(s => s.id === targetId))
+        if (group) {
+            const entry = {query: query, context: context, pos: group.pos, senseId: targetId,
+                           expanded: false, y: 0}
+            return trail.slice(0, index + 1).concat([entry]).slice(-50)
+        }
+    }
     function matches(item) {
         return item && item.query === query && item.context === context
     }

@@ -322,7 +322,7 @@ KeyboardPanel {
     enqueue("selection", "")
   }
 
-  function lookup(value, recordTrail, context) {
+  function lookup(value, recordTrail, context, targetId) {
     const query = String(value).trim()
     if (!query) return
     if (recordTrail && !libraryOpen) saveDraft()
@@ -341,7 +341,7 @@ KeyboardPanel {
     statusKey = "loading"
     result = ({})
     const serial = ++nextLookup
-    enqueue("lookup", query, serial, recordTrail, context)
+    enqueue("lookup", query, serial, recordTrail, context, targetId)
   }
 
   function clearResult() {
@@ -367,9 +367,9 @@ KeyboardPanel {
     trailIndex = index
   }
 
-  function enqueue(action, value, serial, recordTrail, context) {
+  function enqueue(action, value, serial, recordTrail, context, targetId) {
     pendingJobs = Navigation.queue(pendingJobs, {
-      action: action, value: value, serial: serial, recordTrail: recordTrail, context: context || ""
+      action: action, value: value, serial: serial, recordTrail: recordTrail, context: context || "", targetId: targetId || ""
     })
     Qt.callLater(panel.startJob)
   }
@@ -450,7 +450,8 @@ KeyboardPanel {
       if (!data.word) candidates = data.suggestions || []
       if (data.word) {
         draftEntry = null
-        const updated = job.recordTrail && Navigation.visit(trail, trailIndex, data.query, job.context)
+        const updated = job.recordTrail && Navigation.visit(trail, trailIndex, data.query, job.context,
+                                                            job.targetId, data.groups)
         if (updated) {
           trail = updated
           trailIndex = trail.length - 1
@@ -1995,7 +1996,28 @@ KeyboardPanel {
                     font.family: panel.bookFont
                     font.pixelSize: panel.bodySize
                     textFormat: Text.StyledText
-                    text: "<b>" + Reading.escapeText(modelData.word) + "</b>  " + Reading.escapeText(modelData.definition)
+                    id: comparison
+                    text: Reading.comparisonText(modelData)
+                    linkColor: panel.foreground
+                    function follow() { panel.lookup(modelData.word, true, "", modelData.senseId) }
+                    onLinkActivated: follow()
+                    HoverHandler {
+                      enabled: !!comparison.hoveredLink
+                      cursorShape: Qt.PointingHandCursor
+                    }
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Link
+                    Accessible.name: modelData.word + ". " + modelData.definition
+                    Accessible.onPressAction: follow()
+                    Keys.onReturnPressed: follow()
+                    Keys.onEnterPressed: follow()
+                    onActiveFocusChanged: if (activeFocus && panel.loadedContent) panel.loadedContent.revealFocusedAction(comparison)
+                    Rectangle {
+                      anchors.fill: parent
+                      visible: comparison.activeFocus
+                      color: "transparent"
+                      border.color: panel.subdued
+                    }
                   }
                 }
               }

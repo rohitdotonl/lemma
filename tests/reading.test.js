@@ -31,3 +31,6 @@ assert.equal(reading.exampleHeading([], {}), 'examples')
 assert.equal(reading.formGloss('simple past of break', 'break'), 'simple past of <a href="base">break</a>')
 assert.equal(reading.formGloss('A & B <test> of go', 'go'), 'A &amp; B &lt;test&gt; of <a href="base">go</a>')
 assert.equal(reading.formGloss('plural of cats', 'cat'), 'plural of cats')
+
+assert.equal(reading.comparisonText({word:'x & y',definition:'<test>',tags:['informal','transitive']}),
+             '<a href="comparison"><b>x &amp; y</b></a>  <i>informal</i>  &lt;test&gt;')

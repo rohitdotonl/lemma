@@ -67,3 +67,10 @@ function formGloss(text, word) {
     if (!word || !text.endsWith(" " + word)) return escapeText(text)
     return escapeText(text.slice(0, -word.length)) + '<a href="base">' + escapeText(word) + '</a>'
 }
+
+function comparisonText(item) {
+    const labels = (item.usageLabels || item.tags || []).filter(label =>
+        /^(UK|US|formal|informal|slang|colloquial|archaic|obsolete|dated|rare|dialectal|historical|literary|offensive|vulgar|derogatory|nonstandard)$/.test(label))
+    const note = labels.length ? "<i>" + escapeText(labels.join(", ")) + "</i>  " : ""
+    return '<a href="comparison"><b>' + escapeText(item.word) + "</b></a>  " + note + escapeText(item.definition)
+}
