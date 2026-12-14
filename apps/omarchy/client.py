@@ -19,6 +19,11 @@ else:  # Quickshell starts this file directly.
     from daily import daily_entry
 
 
+def selected_text(text):
+    key = normalized(text)
+    return text.strip() if key and text.strip().lower() == key else key
+
+
 def selection():
     try:
         with subprocess.Popen(
@@ -36,7 +41,7 @@ def selection():
                     ):
                         chunk = os.read(child.stdout.fileno(), 513 - len(value))
                         if not chunk:
-                            return normalized(value.decode("utf-8", "strict"))
+                            return selected_text(value.decode("utf-8", "strict"))
                         value += chunk
             finally:
                 if child.poll() is None:
@@ -103,7 +108,7 @@ def dispatch(engine, action, argument="", context=""):
         return engine.suggest(argument)
     key = normalized(argument)
     if action == "study":
-        return engine.study(key, sense_id=context)
+        return engine.study(argument, sense_id=context)
     if action == "recent":
         daily = daily_entry(engine, date.today())
         with library.connect(engine) as db:
@@ -131,7 +136,9 @@ def dispatch(engine, action, argument="", context=""):
     if action not in ("lookup", "revisit"):
         return {"invalid": True}
 
-    result = engine.lookup(key, context=context, example_limit=3)
+    result = engine.lookup(argument, context=context, example_limit=3)
+    if any(g.get("spelling") for g in result.get("groups", [])):
+        result["typedQuery"] = selected_text(argument)
     if result.get("key"):
         result["exampleForms"] = engine.example_forms(result)
     result["audio"] = bool(shutil.which("mpv"))

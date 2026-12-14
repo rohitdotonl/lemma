@@ -18,7 +18,7 @@ KeyboardPanel {
     fallback.reset()
     studyMaterial = ({})
     if (detailsOpen && firstSense.id && result.key)
-      enqueue("study", result.key, nextLookup, false, firstSense.id)
+      enqueue("study", firstGroup.spelling || result.key, nextLookup, false, firstSense.id)
   }
 
   property bool opened: false
@@ -101,7 +101,7 @@ KeyboardPanel {
   function shortcut(key, keys) { return strings.t("shortcut").arg(strings.t(key)).arg(keys) }
 
   function snapshot() {
-    return {query: result.query, context: activeContext, pos: firstGroup.pos || "", senseId: firstSense.id || "",
+    return {query: displayQuery, context: activeContext, pos: firstGroup.pos || "", senseId: firstSense.id || "",
             expanded: detailsOpen, y: loadedContent ? loadedContent.offset : 0}
   }
 
@@ -218,17 +218,19 @@ KeyboardPanel {
     else if (result.word && !libraryOpen && trailIndex >= 0) {
       const state = trail[trailIndex]
       Qt.callLater(function() {
-        if (panel.loadedContent && panel.result.query === state.query && !panel.libraryOpen)
+        if (panel.loadedContent && panel.displayQuery === state.query && !panel.libraryOpen)
           panel.loadedContent.restoreOffset(state.y)
       })
     }
   }
   property string searchValue: ""
+  readonly property string displayQuery: result.typedQuery || result.query || ""
   readonly property var groups: result.groups || []
   property int selectedGroup: 0
   readonly property int remaining: Math.max(0, groups.reduce((n, group) => n + group.senses.length, 0) - 1)
   readonly property var firstGroup: groups[selectedGroup] || ({})
   property string selectedSenseId: ""
+  readonly property bool specificName: firstGroup.pos === "name" && !!firstGroup.spelling
   readonly property var readings: firstGroup.senses || []
   readonly property int senseIndex: Navigation.readingIndex(readings, selectedSenseId)
   readonly property var firstSense: readings[senseIndex] || ({})
@@ -368,7 +370,7 @@ KeyboardPanel {
     suggestTimer.stop()
     if (candidateQuery !== searchValue && statusKey !== "loading") {
       candidates = []
-      if (result.word) searchValue = result.query
+      if (result.word) searchValue = displayQuery
     }
     releaseHeight.after(32)
     candidateIndex = -1
@@ -413,7 +415,7 @@ KeyboardPanel {
       if (libraryOpen) toggleLibrary()
       editingHome = false
       suggest("")
-      searchValue = result.query || ""
+      searchValue = displayQuery
       return
     }
     const index = trailIndex + delta
@@ -513,7 +515,7 @@ KeyboardPanel {
       if (!data.word) candidates = data.suggestions || []
       if (data.word) {
         draftEntry = null
-        const updated = job.recordTrail && Navigation.visit(trail, trailIndex, data.query, job.context,
+        const updated = job.recordTrail && Navigation.visit(trail, trailIndex, data.typedQuery || data.query, job.context,
                                                             job.targetId, data.groups)
         if (updated) {
           trail = updated
@@ -1173,7 +1175,7 @@ KeyboardPanel {
         }
         Relation {
           id: compareRow
-          readonly property string partner: (panel.result.confused || {}).word || ""
+          readonly property string partner: panel.specificName ? "" : (panel.result.confused || {}).word || ""
           Layout.fillWidth: true
           title: strings.t("compare")
           words: partner ? [partner] : []
@@ -2034,7 +2036,7 @@ KeyboardPanel {
             Label {
               Layout.alignment: Qt.AlignBaseline
               Layout.maximumWidth: Math.max(Style.space(95), entry.width - Style.space(50))
-              text: panel.result.word || ""
+              text: panel.firstGroup.spelling || panel.result.word || ""
               font.family: panel.headwordFont
               font.pixelSize: Style.space(38)
               font.bold: true
@@ -2163,7 +2165,7 @@ KeyboardPanel {
                 font.family: panel.bookFont
                 font.italic: true
                 visible: !!text
-                text: [panel.result.frequency ? strings.t("frequency").arg(panel.result.frequency) : "",
+                text: [!panel.specificName && panel.result.frequency ? strings.t("frequency").arg(panel.result.frequency) : "",
                        panel.firstGroup.level ? strings.t("level").arg(panel.firstGroup.level) : ""].filter(Boolean).join("  ·  ")
               }
               Label {
@@ -2200,19 +2202,19 @@ KeyboardPanel {
               Relation {
                 Layout.fillWidth: true
                 title: strings.t("phrases")
-                words: (panel.result.expressions || []).concat(panel.relatedPhrases)
+                words: panel.specificName ? [] : (panel.result.expressions || []).concat(panel.relatedPhrases)
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
               }
               Relation {
                 Layout.fillWidth: true
                 title: strings.t("family")
-                words: panel.result.family || []
+                words: panel.specificName ? [] : panel.result.family || []
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
               }
               Relation {
                 Layout.fillWidth: true
                 title: strings.t("combinations")
-                words: panel.result.combinations || []
+                words: panel.specificName ? [] : panel.result.combinations || []
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
               }
               ColumnLayout {
@@ -2257,7 +2259,7 @@ KeyboardPanel {
               }
               UsageNote {
                 Layout.fillWidth: true
-                pair: panel.result.confused || ({})
+                pair: panel.specificName ? ({}) : panel.result.confused || ({})
               }
               ColumnLayout {
                 Layout.fillWidth: true
@@ -2311,10 +2313,10 @@ KeyboardPanel {
 
               ColumnLayout {
                 Layout.fillWidth: true
-                visible: (panel.result.origins || []).length > 0
+                visible: (panel.specificName ? [] : panel.result.origins || []).length > 0
                 spacing: Style.space(6)
                 DetailHeading { title: strings.t("origin") }
-                Label { Layout.fillWidth: true; font.family: panel.bookFont; font.pixelSize: panel.bodySize; text: (panel.result.origins || []).join("\n\n") }
+                Label { Layout.fillWidth: true; font.family: panel.bookFont; font.pixelSize: panel.bodySize; text: (panel.specificName ? [] : panel.result.origins || []).join("\n\n") }
               }
 
             }

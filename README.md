@@ -60,6 +60,8 @@ The italic labels describe the current meaning. For *read*, “transitive or int
 
 For short forms such as *bike* or *ad*, Lemma can show the full meaning above the original source note. Select the italic note to open the matching definition of *bicycle* or *advertisement*. Expanding the entry keeps the meaning visible. Ambiguous references can still show just the original wording.
 
+Capital letters can change the entry. In the full dictionary try **March**, then switch from the month to the verb **march**. Try **may | We depart in May.** and **may | May I help you?** A capital at the start of a sentence can still mean an ordinary word. For better name detection on an older install, rerun the LexCore installer with `--syntax`. Back and forward remember the spelling while the panel is open. History and saved words still share one lowercase entry, so reopening from the library can show the common meaning.
+
 A single spelling can have different roots and pronunciations. Look up **lives** and switch between noun and verb to see **life** and **live**. Try **lives | He lives in Leeds.** and **lives | We saved three lives.** Both visits share one history entry.
 
 When you see a grammar note such as “simple past of **break**”, follow the underlined base word to open its meanings. You can also focus the link with Tab and press Enter. Lemma carries the sentence into the new lookup. For an inflected verb or noun, LexCore can show **Possible meaning in this sentence**. Following the link opens that reading and keeps the part of speech. Try `books | She books a table for dinner.` The preview is an estimate. You can still browse other meanings. The original entry keeps its own pronunciation. Use Back to return.

@@ -29,6 +29,18 @@ class PanelTest(unittest.TestCase):
     def request(self, action, value="", context=""):
         return client.dispatch(self.engine, action, value, context)
 
+    def test_name_selection_and_history_share_one_key(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs enriched data")
+        self.assertEqual(client.selected_text(" March "), "March")
+        entry = self.request("lookup", "March")
+        self.assertEqual(entry["typedQuery"], "March")
+        sense = entry["groups"][0]["senses"][0]
+        card = self.request("study", "March", sense["id"])["card"]
+        self.assertEqual((card["word"], card["pos"]), ("March", "name"))
+        self.assertEqual(self.request("lookup", "march")["word"], "march")
+        self.assertEqual(self.request("library")["history"], ["march"])
+
     def test_practice_is_stateless_and_masks_the_answer(self):
         with patch.object(client.library, "connect", side_effect=AssertionError("private state")):
             cards = self.request("practice", ["book", "bank", "book", "zzzzzzzzzzzzqx"])["cards"]
