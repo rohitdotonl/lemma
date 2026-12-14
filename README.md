@@ -78,6 +78,10 @@ Home shows Word of the Day and up to three recent searches. With history on, reo
 
 Open **Library** to search History or Saved words. Type in the same search box to filter the current list. The filter follows you between tabs. Use **×** beside a history entry to forget that word. A bookmark survives that action. Remove the bookmark separately if you also want it out of Saved words.
 
+Select **Library → Saved words → Practice** to review up to ten randomly chosen words from the current list. Filter the list first to focus on a smaller set. Bookmarks save the headword, so practice uses its first reading. You’ll see a sentence with a blank or a definition clue. Entries without a usable clue are skipped.
+
+Try answering from memory, then press **Enter** or select **Show answer**. **Try again** puts the card at the end of the round. **Got it** or Enter removes it from this round. **Esc** returns to the filtered list. Typing a new filter or leaving Saved words ends the round.
+
 In **Library → History**, choose **Turn off history** to stop saving new lookups and hide recent words on Home. Earlier entries stay in Library. **Turn on history** resumes recording with the next successful lookup.
 
 **Clear history** asks for confirmation. **Clear all** removes every history entry, including words hidden by a filter. It leaves bookmarks and your recording preference alone. Choose **Cancel** or press Esc to keep your history.
@@ -130,6 +134,7 @@ Lemma has no account, analytics or cloud sync. Searches run locally. The app sto
 
 - **Successful lookups only.** Typing suggestions, searching for a word with no result, previewing the daily word and going back or forward leave history alone. Opening a definition from a search, link or selection records the entry it opens.
 - **One timestamp per word.** Look up *bank* three times and History keeps one row with the latest time. A spelling correction uses the corrected word. When upgrading, Lemma resolves your previous searches against the installed dictionary, drops misses and merges duplicates. Bookmarks keep their own dates.
+- **Practice.** The round runs locally in memory. Revealing or repeating a card leaves bookmarks and history unchanged. Lemma saves no grades, schedule or progress. Following a word link opens a normal dictionary entry.
 - **Retention.** History is on by default. Your preference, history and bookmarks stay on this device. History and bookmarks have no automatic expiry. With history off, navigation still works within the open panel and the reading trail is discarded when you close it. Home shows up to three recent words. Forgetting a word in History keeps its bookmark, and removing a bookmark keeps the history entry.
 - **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence in memory for navigation. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
 - **Network requests.** Installation and updates contact GitHub. The full build also contacts Kaikki, en-word.net, Tatoeba, EnglishCue and GitHub’s raw file service. The base compact build needs en-word.net for its data. Optional models come from Hugging Face. The sense option also uses uv to fetch Python wheels from the configured package index (normally PyPI). Searches and context sentences remain on this device. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.

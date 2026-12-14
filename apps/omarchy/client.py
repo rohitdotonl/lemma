@@ -46,7 +46,31 @@ def selection():
         return ""
 
 
+def practice(engine, words):
+    """Build a short round without touching the private library."""
+    if not isinstance(words, list) or len(words) > 10 or not all(
+            isinstance(word, str) and len(word) <= 512 for word in words):
+        raise ValueError("Invalid practice list")
+    cards = []
+    for word in dict.fromkeys(words):
+        card = engine.study(word)["card"]
+        if not card or card["word"] != normalized(word):
+            continue
+        question = card["prompt"] or card["recall"]
+        if not question and card["sense"].get("baseWord"):
+            question = dict(text=card["sense"]["definition"], source=card["sense"]["source"])
+        if not question:
+            continue
+        cards.append(dict(word=card["word"], pos=card["pos"],
+                          definition=card["sense"]["definition"],
+                          clue=question["text"], sentence=question.get("sentence", ""),
+                          source=question["source"]))
+    return {"cards": cards}
+
+
 def dispatch(engine, action, argument="", context=""):
+    if action == "practice":
+        return practice(engine, argument)
     if action == "selection":
         return {"selection": selection()}
     if action == "suggest":

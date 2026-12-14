@@ -1,4 +1,5 @@
 import QtQuick
+import "Practice.js" as Practice
 import "Reading.js" as Reading
 import "Navigation.js" as Navigation
 import QtQuick.Effects
@@ -22,11 +23,49 @@ KeyboardPanel {
 
   property bool opened: false
   property bool libraryOpen: false
+  property string roundStatus: ""
+  property int roundSerial: 0
+  property var roundCards: []
+  property bool revealed: false
+  readonly property bool practicing: libraryOpen && roundStatus !== ""
+
+  function endRound() {
+    if (!roundStatus) return
+    roundSerial++
+    roundStatus = ""
+    roundCards = []
+    revealed = false
+    pendingJobs = pendingJobs.filter(job => job.action !== "practice")
+  }
+
+  function beginRound() {
+    if (!libraryOpen || libraryView !== "saved" || !libraryWords.length || practicing) return
+    candidateIndex = -1
+    roundStatus = "loading"
+    enqueue("practice", Practice.sample(libraryWords, Math.random), ++roundSerial)
+    if (search) search.forceActiveFocus()
+  }
+
+  function advanceRound(again) {
+    if (!practicing || roundStatus === "loading") return
+    if (!roundCards.length) {
+      endRound()
+    } else {
+      const state = Practice.advance(roundCards, revealed, again)
+      revealed = state.revealed
+      roundCards = state.cards
+      if (!roundCards.length) roundStatus = "roundDone"
+    }
+    if (loadedContent) loadedContent.offset = 0
+    if (search) search.forceActiveFocus()
+  }
+
   property bool historyEnabled: true
   property bool confirmClear: false
   property string libraryView: "history"
   property string libraryFilter: ""
   onLibraryViewChanged: {
+    endRound()
     confirmClear = false
     candidateIndex = -1
     libraryLimit = 60
@@ -119,6 +158,7 @@ KeyboardPanel {
   }
 
   function escapeSearch() {
+    if (practicing) { endRound(); if (search) search.forceActiveFocus(); return }
     if (confirmClear) { confirmClear = false; return }
     if (libraryOpen) {
       if (libraryFilter) filterLibrary("")
@@ -129,6 +169,7 @@ KeyboardPanel {
   }
 
   function filterLibrary(value) {
+    endRound()
     confirmClear = false
     libraryFilter = value
     libraryLimit = 60
@@ -163,9 +204,10 @@ KeyboardPanel {
     id: fallback
     onSearchRequested: function(url) { Qt.openUrlExternally(url) }
   }
-  onLibraryOpenChanged: { confirmClear = false; fallback.reset() }
+  onLibraryOpenChanged: { endRound(); confirmClear = false; fallback.reset() }
   onOpenedChanged: {
     if (!opened) {
+      endRound()
       confirmClear = false
       fallback.reset()
       if (!historyEnabled) resetReading()
@@ -389,6 +431,13 @@ KeyboardPanel {
       resetReading()
       return
     }
+    if (job.action === "practice") {
+      if (practicing && job.serial === roundSerial) {
+        roundCards = data.cards || []
+        roundStatus = data.error ? "error" : roundCards.length ? "ready" : "roundEmpty"
+      }
+      return
+    }
     if (job.action === "study") {
       if (detailsOpen && job.serial === nextLookup && job.context === firstSense.id)
         studyMaterial = data.card || ({})
@@ -521,6 +570,7 @@ KeyboardPanel {
   }
 
   function submitSearch(value) {
+    if (practicing) { advanceRound(false); return }
     if (libraryOpen) {
       const selected = libraryWords[Math.max(0, candidateIndex)]
       if (selected) lookup(selected, true)
@@ -540,6 +590,7 @@ KeyboardPanel {
   }
 
   function changeCandidate(delta) {
+    if (practicing) return false
     if (!choices.length || (!libraryOpen && candidateQuery !== searchValue)) return false
     const index = Navigation.nextIndex(candidateIndex, delta, choices.length)
     if (libraryOpen && index >= libraryLimit) libraryLimit = index + 60
@@ -590,7 +641,8 @@ KeyboardPanel {
           if (data.error) throw new Error("Lemma lookup failed")
           panel.complete(job, data)
         } catch (error) {
-          if (job.action !== "study" && job.action !== "suggest" && (job.action !== "lookup" || job.serial === panel.nextLookup))
+          if (job.action === "practice") panel.complete(job, {error: true})
+          else if (job.action !== "study" && job.action !== "suggest" && (job.action !== "lookup" || job.serial === panel.nextLookup))
             panel.statusKey = "error"
           if (job.action === "suggest" && job.value === panel.searchValue) panel.candidates = []
           if ((job.action === "suggest" && job.value === panel.searchValue) ||
@@ -1434,7 +1486,7 @@ KeyboardPanel {
             font.family: panel.readingFont
             placeholderText: strings.t(panel.libraryOpen ? panel.libraryView + ".placeholder" : "placeholder")
             Accessible.name: placeholderText
-            text: panel.libraryOpen ? panel.libraryFilter : panel.searchValue
+            text: panel.practicing ? "" : panel.libraryOpen ? panel.libraryFilter : panel.searchValue
             maximumLength: 1024
             selectByMouse: true
             Keys.onEscapePressed: panel.escapeSearch()
@@ -1467,6 +1519,7 @@ KeyboardPanel {
           }
           Action {
             id: searchButton
+            visible: !panel.practicing
             anchors.right: parent.right
             anchors.rightMargin: Style.space(3)
             anchors.verticalCenter: parent.verticalCenter
@@ -1535,6 +1588,17 @@ KeyboardPanel {
           }
         }
         Item { Layout.fillWidth: true }
+        Action {
+          Layout.rightMargin: panel.inset
+          visible: panel.libraryView === "saved" && panel.libraryWords.length > 0
+          text: strings.t(panel.practicing ? "endRound" : "practice")
+          tooltipText: panel.practicing ? panel.shortcut("endRound", "Esc") : strings.t("practiceHint")
+          onClicked: {
+            if (panel.practicing) panel.endRound()
+            else panel.beginRound()
+            field.forceActiveFocus()
+          }
+        }
       }
 
       RowLayout {
@@ -1594,7 +1658,7 @@ KeyboardPanel {
       readonly property bool home: panel.showingRecent && !panel.libraryOpen
       Layout.preferredHeight: Math.min(viewportLimit, Math.max(contentHeight,
         panel.browsingSuggestions ? Math.max(panel.homeViewport, suggestionHeight)
-        : home ? suggestionHeight : 0))
+        : home || panel.practicing ? suggestionHeight : 0))
       visible: contentHeight > 0
       contentWidth: width
       contentHeight: results.implicitHeight
@@ -1634,6 +1698,7 @@ KeyboardPanel {
       Connections {
         target: panel
         function onResultChanged() { restoreTimer.stop(); scroll.contentY = 0 }
+        function onRoundStatusChanged() { scroll.contentY = 0 }
         function onLibraryFilterChanged() { scroll.contentY = 0 }
         function onLibraryOpenChanged() { restoreTimer.stop(); scroll.contentY = 0 }
         function onLibraryViewChanged() { panel.candidateIndex = -1; panel.libraryLimit = 60; scroll.contentY = 0 }
@@ -1703,6 +1768,75 @@ KeyboardPanel {
         }
 
         ColumnLayout {
+          id: practiceView
+          readonly property var card: panel.roundCards[0] || ({})
+          readonly property bool ready: panel.roundStatus === "ready" && !!card.word
+          Layout.fillWidth: true
+          Layout.leftMargin: panel.inset
+          Layout.rightMargin: panel.inset
+          Layout.topMargin: Style.space(16)
+          visible: panel.practicing
+          spacing: Style.space(10)
+
+          Label {
+            Layout.fillWidth: true
+            color: panel.subdued
+            lookupEnabled: false
+            text: practiceView.ready ? [
+              strings.t("roundRemaining").arg(panel.roundCards.length),
+              practiceView.card.pos ? panel.posLabel(practiceView.card.pos).toLocaleLowerCase() : "",
+              practiceView.card.source === "lexcore-ai" ? strings.t("aiClue") : ""
+            ].filter(Boolean).join("  ·  ")
+              : panel.roundStatus && panel.roundStatus !== "ready" ? strings.t(panel.roundStatus) : ""
+          }
+          Label {
+            Layout.fillWidth: true
+            visible: practiceView.ready && !panel.revealed
+            text: strings.t(practiceView.card.sentence ? "missingWord" : "recallWord")
+            lookupEnabled: false
+          }
+          Label {
+            Layout.fillWidth: true
+            visible: practiceView.ready
+            font.family: panel.bookFont
+            font.pixelSize: panel.revealed ? panel.headingSize : panel.bodySize
+            font.bold: panel.revealed
+            text: panel.revealed ? practiceView.card.word || "" : practiceView.card.clue || ""
+          }
+          Label {
+            Layout.fillWidth: true
+            visible: practiceView.ready && panel.revealed
+            text: visible ? practiceView.card.definition || "" : ""
+            font.family: panel.bookFont
+            font.pixelSize: panel.bodySize
+          }
+          Label {
+            Layout.fillWidth: true
+            visible: practiceView.ready && panel.revealed && !!practiceView.card.sentence
+            text: visible ? "•  " + practiceView.card.sentence : ""
+            font.family: panel.bookFont
+            font.pixelSize: panel.bodySize
+            font.italic: true
+            color: panel.subdued
+          }
+          RowLayout {
+            visible: panel.roundStatus !== "loading"
+            spacing: Style.space(18)
+            Action {
+              horizontalPadding: 0
+              text: strings.t(!practiceView.ready ? "backToSaved" : panel.revealed ? "gotIt" : "reveal")
+              onClicked: panel.advanceRound(false)
+            }
+            Action {
+              visible: practiceView.ready && panel.revealed
+              horizontalPadding: 0
+              text: strings.t("again")
+              onClicked: panel.advanceRound(true)
+            }
+          }
+        }
+
+        ColumnLayout {
           id: wordList
           FontMetrics {
             id: wordMetrics
@@ -1718,7 +1852,7 @@ KeyboardPanel {
           Layout.fillWidth: true
           Layout.leftMargin: panel.inset
           Layout.rightMargin: panel.inset
-          visible: panel.libraryOpen || panel.browsingSuggestions || panel.candidates.length > 0
+          visible: !panel.practicing && (panel.libraryOpen || panel.browsingSuggestions || panel.candidates.length > 0)
           enabled: panel.libraryOpen || panel.candidateQuery === panel.searchValue
           spacing: Style.space(1)
           SectionHeading {

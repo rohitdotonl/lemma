@@ -29,6 +29,32 @@ class PanelTest(unittest.TestCase):
     def request(self, action, value="", context=""):
         return client.dispatch(self.engine, action, value, context)
 
+    def test_practice_is_stateless_and_masks_the_answer(self):
+        with patch.object(client.library, "connect", side_effect=AssertionError("private state")):
+            cards = self.request("practice", ["book", "bank", "book", "zzzzzzzzzzzzqx"])["cards"]
+            self.assertEqual([c["word"] for c in cards], ["book", "bank"])
+            for card in cards:
+                self.assertTrue(card["source"])
+                self.assertTrue(card["clue"])
+                self.assertNotIn(card["word"], card["clue"].lower().split())
+                if card["sentence"]:
+                    self.assertIn("____", card["clue"])
+        self.assertEqual(self.request("library")["history"], [])
+
+    def test_practice_falls_back_to_definition_or_verified_form(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs enriched sources")
+        cards = self.request("practice", ["menacing", "lives"])["cards"]
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(cards[0]["sentence"], "")
+        self.assertIn("life", cards[1]["clue"].lower())
+
+    def test_practice_respects_round_size(self):
+        for value in (None, "word", [1], ["x" * 513], ["a"] * 11):
+            with self.assertRaises(ValueError):
+                self.request("practice", value)
+        self.assertEqual(self.request("practice", []), {"cards": []})
+
     def test_explanation_travels_with_reading(self):
         if self.engine.data_profile != "enriched":
             self.skipTest("Needs enriched definitions")
