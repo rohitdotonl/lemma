@@ -68,6 +68,18 @@ class PanelTest(unittest.TestCase):
         card = self.request("practice", prompt)["cards"][0]
         self.assertEqual(card["definition"], choice.get("displayDefinition") or choice["definition"])
 
+    def test_dependent_plural_has_context_in_practice(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Requires enriched data")
+        result = self.request("lookup", "malapropisms")
+        sense = result["groups"][0]["senses"][0]
+        self.assertIn("inappropriate word", sense["displayDefinition"])
+        prompt = [{"word": result["key"], "senseId": sense["id"]}]
+        card = self.request("practice", prompt)["cards"][0]
+        self.assertEqual(card["definition"], sense["displayDefinition"])
+        if not card["sentence"]:
+            self.assertIn("inappropriate word", card["clue"])
+
     def test_contextual_plural_survives_practice(self):
         if self.engine.data_profile != "enriched" or not self.engine.sense_model:
             self.skipTest("Requires the full sentence model")

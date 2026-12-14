@@ -96,6 +96,15 @@ function exampleHeading(examples, sources) {
     ? "practiceExamples" : "examples"
 }
 
+function wording(sense, primary) {
+    if (!sense) return ""
+    const text = (sense.reference && sense.reference.definition) || sense.displayDefinition || sense.definition || ""
+    // A dependent count noun needs context when shown on its own.
+    if (primary && sense.definition && text === wording(primary, null) + " " + sense.definition)
+        return sense.definition
+    return text
+}
+
 function formGloss(text, word) {
     const ending = text.endsWith(".") ? "." : ""
     const gloss = ending ? text.slice(0, -1) : text
@@ -118,7 +127,7 @@ function alternative(group, current) {
     if (first.id !== current || second.id !== group.alternativeId ||
         first.reference || second.reference || first.inflection || second.inflection)
         return ""
-    return second.definition || ""
+    return wording(second, first)
 }
 
 function formAlternative(groups, group, current) {

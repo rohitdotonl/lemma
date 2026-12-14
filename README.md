@@ -70,7 +70,11 @@ Try **Polish** for the language and **polish** for the verb. The UK and US pronu
 
 A single spelling can have different roots and pronunciations. Look up **lives** and switch between noun and verb to see **life** and **live**. Try **lives | He lives in Leeds.** and **lives | We saved three lives.** Both visits share one history entry.
 
-In the full dictionary, compare **belongings** with **belonging**. The plural opens on possessions and the singular opens on the feeling. When a plural resolves to a base word, your library uses that base word. Saving the selected meaning keeps the same definition in Practice. With the optional sentence model, try **misfortunes** in “She suffered many misfortunes.” The plural helps Lemma show an individual instance of bad luck.
+In the full dictionary, compare **belongings** with **belonging**. The plural opens on possessions and the singular opens on the feeling. When a plural resolves to a base word, your library uses that base word. Saving the selected meaning keeps the same definition in Practice.
+
+Try **malapropisms**. A short definition like “An instance of such use” now comes with the explanation of what that use is. Lemma skips the repeated sentence when you can already see it in the main definition.
+
+With the optional sentence model, try **misfortunes** in “She suffered many misfortunes.” The plural helps Lemma show an individual instance of bad luck.
 
 When you see a grammar note such as “simple past of **break**”, follow the underlined base word to open its meanings. You can also focus the link with Tab and press Enter. Lemma carries the sentence into the new lookup. For an inflected verb or noun, LexCore can show **Possible meaning in this sentence**. Following the link opens that reading and keeps the part of speech. Try `books | She books a table for dinner.` When the dictionary has little evidence for a single meaning, the optional offline model can compare up to eight initial readings of the base word. The preview is an estimate. You can still browse other meanings. The original entry keeps its own pronunciation. Use Back to return.
 

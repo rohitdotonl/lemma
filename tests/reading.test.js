@@ -64,3 +64,11 @@ assert.equal(reading.formAlternative([noun], noun, 'a'), null)
 assert.equal(reading.formAlternative([noun,{...verb,pos:'adj'}], noun, 'a'), null)
 verb.senses[0].baseWord = ''
 assert.equal(reading.formAlternative([noun,verb], noun, 'a'), null)
+
+const mass = {definition: 'A weaving technique.'}
+const textile = {definition: 'A fabric made by this technique.',
+    displayDefinition: 'A weaving technique. A fabric made by this technique.'}
+assert.equal(reading.wording(textile), textile.displayDefinition)
+assert.equal(reading.wording(textile, mass), textile.definition)
+assert.equal(reading.wording(textile, {definition: 'Another meaning.'}), textile.displayDefinition)
+assert.equal(reading.wording({...textile, reference: mass}), mass.definition)
