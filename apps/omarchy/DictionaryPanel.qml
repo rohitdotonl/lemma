@@ -766,6 +766,7 @@ KeyboardPanel {
 
   component TermLink: Label {
     id: term
+    property string targetId: ""
     required property string word
     readonly property bool linked: word.length > 0
     lookupEnabled: !linked
@@ -778,7 +779,7 @@ KeyboardPanel {
     activeFocusOnTab: linked
     Accessible.role: linked ? Accessible.Link : Accessible.StaticText
     Accessible.name: word
-    function follow() { if (linked) panel.lookup(word, true) }
+    function follow() { if (linked) panel.lookup(word, true, "", targetId) }
     Accessible.onPressAction: follow()
     Keys.onReturnPressed: follow()
     Keys.onEnterPressed: follow()
@@ -951,7 +952,7 @@ KeyboardPanel {
         Layout.fillWidth: true
         id: gloss
         readonly property string baseWord: definition.sense.baseWord || ""
-        readonly property string wording: (definition.primary && !panel.detailsOpen && definition.sense.reference && definition.sense.reference.definition) || definition.sense.definition || ""
+        readonly property string wording: (definition.sense.reference && definition.sense.reference.definition) || definition.sense.definition || ""
         textFormat: baseWord ? Text.StyledText : Text.PlainText
         text: baseWord ? Reading.formGloss(wording, baseWord) : wording
         linkColor: panel.foreground
@@ -979,6 +980,19 @@ KeyboardPanel {
         font.family: panel.bookFont
         font.pixelSize: definition.primary ? Style.space(18) : panel.headingSize
         font.variableAxes: ({ "wght": definition.primary ? 550 : 500 })
+      }
+      TermLink {
+        Layout.fillWidth: true
+        readonly property var reference: definition.sense.reference || ({})
+        word: reference.word || ""
+        targetId: reference.id || ""
+        visible: linked
+        text: definition.sense.definition || ""
+        textFormat: Text.PlainText
+        Accessible.name: text
+        font.italic: true
+        font.pixelSize: panel.smallSize
+        color: panel.subdued
       }
       Label {
         Layout.fillWidth: true
