@@ -2140,7 +2140,8 @@ KeyboardPanel {
             font.pixelSize: panel.bodySize
             textFormat: Text.StyledText
             text: visible ? "<a href='phrase' style='color:" + panel.foreground + "'>" +
-              Reading.escapeText(phrase.word) + "</a>  " + Reading.escapeText(phrase.definition) : ""
+              Reading.escapeText(phrase.word) + "</a>  " + Reading.usageNote(phrase) +
+              Reading.escapeText(phrase.definition) : ""
             onLinkActivated: panel.lookup(phrase.word, true, phrase.definition)
           }
           Definition {

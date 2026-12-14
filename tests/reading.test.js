@@ -72,3 +72,10 @@ assert.equal(reading.wording(textile), textile.displayDefinition)
 assert.equal(reading.wording(textile, mass), textile.definition)
 assert.equal(reading.wording(textile, {definition: 'Another meaning.'}), textile.displayDefinition)
 assert.equal(reading.wording({...textile, reference: mass}), mass.definition)
+
+assert.equal(reading.usageNote({usageLabels: ['euphemistic', 'intransitive', 'slang']}),
+    '<i>euphemistic, slang</i>  ')
+assert.equal(reading.usageNote({usageLabels: ['UK', 'separable']}), '<i>UK</i>  ')
+assert.equal(reading.usageNote({usageLabels: ['US', 'transitive']}), '<i>US</i>  ')
+assert.equal(reading.usageNote({usageLabels: ['<a>', 'separable']}), '')
+assert.equal(reading.usageNote({}), '')

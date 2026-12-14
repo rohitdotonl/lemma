@@ -112,11 +112,15 @@ function formGloss(text, word) {
     return escapeText(gloss.slice(0, -word.length)) + '<a href="base">' + escapeText(word) + '</a>' + ending
 }
 
-function comparisonText(item) {
+function usageNote(item) {
     const labels = (item.usageLabels || item.tags || []).filter(label =>
-        /^(UK|US|formal|informal|slang|colloquial|archaic|obsolete|dated|rare|dialectal|historical|literary|offensive|vulgar|derogatory|nonstandard)$/.test(label))
-    const note = labels.length ? "<i>" + escapeText(labels.join(", ")) + "</i>  " : ""
-    return '<a href="comparison"><b>' + escapeText(item.word) + "</b></a>  " + note + escapeText(item.definition)
+        /^(UK|US|formal|informal|slang|colloquial|archaic|obsolete|dated|rare|dialectal|historical|literary|offensive|vulgar|derogatory|nonstandard|euphemistic|slur|British|American)$/.test(label))
+    return labels.length ? "<i>" + escapeText(labels.join(", ")) + "</i>  " : ""
+}
+
+function comparisonText(item) {
+    return '<a href="comparison"><b>' + escapeText(item.word) + "</b></a>  " +
+        usageNote(item) + escapeText(item.definition)
 }
 
 // Only link a reading that can be reached with the existing Next control.

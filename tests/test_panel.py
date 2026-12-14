@@ -331,6 +331,18 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(page["groups"][0]["senses"][0]["id"], link["id"])
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_phrase_preview_register_and_example_identity(self):
+        if self.engine.data_profile != "enriched" or not self.engine.sense_model:
+            self.skipTest("Needs --senses")
+        phrase = self.request("revisit", "cheesed", "That mistake really cheesed me off.")["expression"]
+        self.assertIn("slang", phrase["usageLabels"])
+        phrase = self.request("revisit", "fit", "The doctor can fit you in at four")["expression"]
+        self.assertEqual(phrase["word"], "fit in")
+        self.assertIn("time for", phrase["definition"])
+        page = self.request("revisit", phrase["word"], phrase["definition"])
+        self.assertEqual(page["groups"][0]["senses"][0]["id"], phrase["id"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_reverse_suggestions_are_private(self):
         self.assertEqual(self.request("suggest", "?")["hint"], "describeWord")
         self.assertEqual(self.request("suggest", "?" + "a"*513)["hint"], "descriptionLong")
