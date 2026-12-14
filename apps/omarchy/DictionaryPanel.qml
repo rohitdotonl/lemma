@@ -89,6 +89,7 @@ KeyboardPanel {
   property var draftEntry: null
   property bool editingHome: false
   property string activeContext: ""
+  property var activeSpan: null
   property real savedScroll: 0
   property string speakingRegion: ""
   property string notice: ""
@@ -102,7 +103,7 @@ KeyboardPanel {
   function shortcut(key, keys) { return strings.t("shortcut").arg(strings.t(key)).arg(keys) }
 
   function snapshot() {
-    return {query: displayQuery, context: activeContext, pos: firstGroup.pos || "", senseId: firstSense.id || "",
+    return {query: displayQuery, context: activeContext, span: activeSpan, pos: firstGroup.pos || "", senseId: firstSense.id || "",
             expanded: detailsOpen, y: loadedContent ? loadedContent.offset : 0}
   }
 
@@ -151,6 +152,7 @@ KeyboardPanel {
     trailIndex = -1
     draftEntry = null
     activeContext = ""
+    activeSpan = null
     searchValue = ""
     candidates = []
     candidateParts = ({})
@@ -198,6 +200,7 @@ KeyboardPanel {
     draftEntry = null
     result = previous.data
     activeContext = previous.state.context
+    activeSpan = previous.state.span || null
     bookmarked = previous.saved
     restore(previous.state)
   }
@@ -381,7 +384,7 @@ KeyboardPanel {
     enqueue("selection", "")
   }
 
-  function lookup(value, recordTrail, context, targetId) {
+  function lookup(value, recordTrail, context, targetId, span) {
     const query = String(value).trim()
     if (!query) return
     if (recordTrail && !libraryOpen) saveDraft()
@@ -400,7 +403,7 @@ KeyboardPanel {
     statusKey = "loading"
     result = ({})
     const serial = ++nextLookup
-    enqueue("lookup", query, serial, recordTrail, context, targetId)
+    enqueue("lookup", query, serial, recordTrail, context, targetId, span)
   }
 
   function clearResult() {
@@ -422,13 +425,13 @@ KeyboardPanel {
     const index = trailIndex + delta
     if (index < 0 || index >= trail.length) return
     const target = trail[index]
-    lookup(target.query, false, target.context)
+    lookup(target.query, false, target.context, "", target.span)
     trailIndex = index
   }
 
-  function enqueue(action, value, serial, recordTrail, context, targetId) {
+  function enqueue(action, value, serial, recordTrail, context, targetId, span) {
     pendingJobs = Navigation.queue(pendingJobs, {
-      action: action, value: value, serial: serial, recordTrail: recordTrail, context: context || "", targetId: targetId || ""
+      action: action, value: value, serial: serial, recordTrail: recordTrail, context: context || "", span: span || null, targetId: targetId || ""
     })
     Qt.callLater(panel.startJob)
   }
@@ -479,7 +482,7 @@ KeyboardPanel {
       if (libraryOpen) enqueue("library", "")
       candidateIndex = -1
     } else if (job.action === "selection") {
-      if (data.selection) lookup(data.selection, true)
+      if (data.selection) lookup(data.selection, true, data.context, "", data.span)
       else {
         openPanel()
         libraryOpen = false
@@ -508,6 +511,7 @@ KeyboardPanel {
     } else if (job.action === "lookup" && job.serial === nextLookup) {
       releaseHeight.after(32)
       activeContext = job.context
+      activeSpan = job.span
       result = data
       bookmarked = !!data.saved
       statusKey = data.invalid ? "invalid" : ""
@@ -517,7 +521,7 @@ KeyboardPanel {
       if (data.word) {
         draftEntry = null
         const updated = job.recordTrail && Navigation.visit(trail, trailIndex, data.typedQuery || data.query, job.context,
-                                                            job.targetId, data.groups)
+                                                            job.targetId, data.groups, job.span)
         if (updated) {
           trail = updated
           trailIndex = trail.length - 1
@@ -655,7 +659,7 @@ KeyboardPanel {
     function sendJob() {
       const job = panel.activeJob
       const action = job.action === "lookup" && !job.recordTrail ? "revisit" : job.action
-      write(JSON.stringify({action: action, value: job.value, context: job.context}) + "\n")
+      write(JSON.stringify({action: action, value: job.value, context: job.context, span: job.span}) + "\n")
     }
     onStarted: sendJob()
     stdout: SplitParser { onRead: data => worker.finish(data) }

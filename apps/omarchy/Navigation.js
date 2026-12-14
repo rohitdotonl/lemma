@@ -10,24 +10,25 @@ function nextIndex(current, delta, count) {
     return (current + delta + count) % count
 }
 
-function visit(trail, index, query, context, targetId, groups) {
+function visit(trail, index, query, context, targetId, groups, span) {
     // Follow the comparison's exact sense even after an earlier visit to a
     // different reading of the word. Ignore stale IDs after a data update.
     if (targetId && groups) {
         const group = groups.find(g => g.senses.some(s => s.id === targetId))
         if (group) {
-            const entry = {query: query, context: context, pos: group.pos, senseId: targetId,
+            const entry = {query: query, context: context, span: span, pos: group.pos, senseId: targetId,
                            expanded: false, y: 0}
             return trail.slice(0, index + 1).concat([entry]).slice(-50)
         }
     }
     function matches(item) {
-        return item && item.query === query && item.context === context
+        return item && item.query === query && item.context === context &&
+            ((!span && !item.span) || (span && item.span && span[0] === item.span[0] && span[1] === item.span[1]))
     }
     if (matches(trail[index])) return null
     // A repeated word can have a different sense in another sentence.
     const previous = trail.slice().reverse().find(matches)
-    return trail.slice(0, index + 1).concat([previous || {query: query, context: context}]).slice(-50)
+    return trail.slice(0, index + 1).concat([previous || {query: query, context: context, span: span}]).slice(-50)
 }
 
 function queue(pending, job) {

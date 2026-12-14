@@ -1,6 +1,7 @@
 import json
 from datetime import date
 import os
+from pathlib import Path
 import selectors
 import shutil
 import sqlite3
@@ -51,6 +52,28 @@ def selection():
         return ""
 
 
+def capture_selection():
+    result = {}
+    if os.environ.get("LEMMA_SELECTION_CONTEXT", "1") != "0":
+        try:
+            probe = subprocess.run(
+                [sys.executable, "-I", str(Path(__file__).with_name("selection_context.py"))],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                timeout=0.65, check=True,
+            )
+            result = json.loads(probe.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+    if result.get("blocked"):
+        return {"selection": ""}
+    word = selection()
+    captured = result.get("selection", "")
+    # Never attach evidence to a stale or differently selected word.
+    if captured and captured == word and result.get("context"):
+        return result
+    return {"selection": word}
+
+
 def hinted_clue(question):
     """Give the initials of the exact forms hidden in this sentence."""
     answers = question.get("answers", [])
@@ -96,11 +119,11 @@ def practice(engine, words):
     return {"cards": cards}
 
 
-def dispatch(engine, action, argument="", context=""):
+def dispatch(engine, action, argument="", context="", span=None):
     if action == "practice":
         return practice(engine, argument)
     if action == "selection":
-        return {"selection": selection()}
+        return capture_selection()
     if action == "suggest":
         if isinstance(argument, str) and argument.lstrip().startswith("?"):
             description = argument.lstrip()[1:].strip()
@@ -154,7 +177,7 @@ def dispatch(engine, action, argument="", context=""):
     if action not in ("lookup", "revisit"):
         return {"invalid": True}
 
-    result = engine.lookup(argument, context=context, example_limit=3)
+    result = engine.lookup(argument, context=context, span=span, example_limit=3)
     if any(g.get("spelling") for g in result.get("groups", [])):
         result["typedQuery"] = selected_text(argument)
     if result.get("key"):
@@ -191,6 +214,7 @@ def main(args):
                         job["action"],
                         job.get("value", ""),
                         job.get("context", ""),
+                        job.get("span"),
                     )
                 except (ValueError, TypeError, KeyError, sqlite3.Error, OSError, RecursionError):
                     result = {"error": True}

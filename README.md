@@ -149,7 +149,11 @@ o.bind("SUPER + CTRL + J", "Lemma", { panel = "lexcore.lemma" })
 o.bind("SUPER + CTRL + SHIFT + J", "Look up selected word", "omarchy-shell lexcore.lemma selection")
 ```
 
-The first shortcut toggles the panel and opens it at Home. The second reads your current Wayland primary selection using wl-paste and looks it up. You can also open the panel and submit context from another program.
+The first shortcut toggles the panel and opens it at Home. The second looks up your Wayland primary selection. Before opening the panel, Lemma checks the active window for a matching read-only text selection using AT-SPI. When available, it passes the sentence and the exact occurrence to LexCore. This helps distinguish repeated words. Very short sentences can include neighbouring text from the same paragraph.
+
+For automatic context on Omarchy, use `wl-clipboard`, `python-gobject` and the AT-SPI bindings from `at-spi2-core`. The app must expose accessible text and selection offsets. Lemma checks up to 512 characters on each side, only on this shortcut. If the accessibility check times out or cannot confirm a match, the shortcut uses only the primary selection from `wl-paste`. Password fields, terminals and editable controls are excluded from contextual capture. Recognised restricted focus suppresses the lookup. If accessibility is unavailable the source of primary selection cannot be verified. Avoid the shortcut on sensitive text. Set `LEMMA_SELECTION_CONTEXT=0` in the shell session environment to restore selection-only behaviour.
+
+You can also open the panel and submit context from another program.
 
 ```sh
 omarchy-shell lexcore.lemma open
@@ -169,7 +173,7 @@ Lemma has no account, analytics or cloud sync. Searches run locally. The app sto
 - **Saved meanings.** Saving a bookmark stores the dictionary key, its time, the displayed spelling for supported entries and the identifier of the selected meaning. No surrounding sentence is stored. Removing the bookmark also removes its meaning identifier.
 - **Practice.** The round runs locally in memory. Revealing or repeating a card leaves bookmarks and history unchanged. Lemma saves no grades, schedule or progress. Following a word link opens a normal dictionary entry.
 - **Retention.** History is on by default. Your preference, history and bookmarks stay on this device. History and bookmarks have no automatic expiry. With history off, navigation still works within the open panel and the reading trail is discarded when you close it. Home shows up to three recent words. Forgetting a word in History keeps its bookmark, and removing a bookmark keeps the history entry.
-- **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence in memory for navigation. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
+- **Sentences and selection.** For `bank | We sat on the river bank.`, only `bank` and the time go into search history. The panel can retain the sentence and selected offsets in memory for navigation. Automatically captured sentences stay local and are excluded from saved history. Looking up a selected phrase treats that phrase as the search term. Selection access happens when you invoke that command. Copying a definition sends it to your system clipboard.
 - **Network requests.** Installation and updates contact GitHub. The full build also contacts Kaikki, en-word.net, Tatoeba, EnglishCue and GitHub’s raw file service. The base compact build needs en-word.net for its data. Optional models come from Hugging Face. The sense option also uses uv to fetch Python wheels from the configured package index (normally PyPI). Searches and context sentences remain on this device. On enriched installations, a speaker click can request an uncached recording from upload.wikimedia.org. The file name may reveal the word. The local recording cache is limited to 32 MiB under `$XDG_CACHE_HOME/dictionary/audio` or `~/.cache/dictionary/audio`.
 - **External search.** Only the second speaker click described above sends a pronunciation query to YouTube through your default browser. The query includes the word and accent. Your browser and YouTube may retain it.
 

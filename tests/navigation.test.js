@@ -85,3 +85,12 @@ test('section ranges keep source numbering when the primary reading is elsewhere
     group.sections = [{start:-1, count:3, title:'bad'}, {start:7, count:3, title:'outside page'}]
     assert.deepEqual(starts(-1), {})
 })
+
+test('two selections of the same spelling keep independent navigation entries', () => {
+    const line = 'I saw the bank near the bank.'
+    const first = nav.visit([], -1, 'bank', line, '', [], [10, 14])
+    const next = nav.visit(first, 0, 'bank', line, '', [], [24, 28])
+    assert.equal(next.length, 2)
+    assert.equal(nav.visit(next, 1, 'bank', line, '', [], [24, 28]), null)
+    assert.equal(next[0].span[0], 10)
+})

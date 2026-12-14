@@ -40,6 +40,18 @@ class PanelTest(unittest.TestCase):
         self.assertEqual((card["word"], card["pos"]), ("Polish", "noun"))
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_selection_preserves_span_without_storing_context(self):
+        line = "They left the bank and walked to the river bank."
+        start = line.rindex("bank")
+        span = [start, start + 4]
+        with patch.object(self.engine, "lookup", wraps=self.engine.lookup) as lookup:
+            result = client.dispatch(self.engine, "lookup", "bank", line, span)
+            lookup.assert_called_once_with("bank", context=line, span=span, example_limit=3)
+        self.assertTrue(result["groups"])
+        self.assertEqual(self.request("library")["history"], ["bank"])
+        with client.library.connect(self.engine) as db:
+            self.assertNotIn(line, "\n".join(db.iterdump()))
+
     def test_name_selection_and_history_share_one_key(self):
         if self.engine.data_profile != "enriched":
             self.skipTest("Needs enriched data")
