@@ -68,6 +68,23 @@ class PanelTest(unittest.TestCase):
         card = self.request("practice", prompt)["cards"][0]
         self.assertEqual(card["definition"], choice.get("displayDefinition") or choice["definition"])
 
+    def test_initialism_lookup_bookmark_and_practice(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Requires enriched capitalisation data")
+        result = self.request("lookup", "faq")
+        choice = result["groups"][0]["senses"][0]
+        self.assertEqual(result["word"], "FAQ")
+        self.assertIn("frequently asked", choice["definition"])
+        self.request("save", result["word"], choice["id"])
+        self.request("lookup", "FAQ")
+        library = self.request("library")
+        self.assertEqual(library["history"], ["faq"])
+        self.assertEqual(library["savedReadings"], {"FAQ": choice["id"]})
+        prompt = [{"word": word, "senseId": sid} for word, sid in library["savedReadings"].items()]
+        card = self.request("practice", prompt)["cards"][0]
+        self.assertEqual(card["word"], "FAQ")
+        self.assertEqual(card["definition"], choice["definition"])
+
     def test_dependent_plural_has_context_in_practice(self):
         if self.engine.data_profile != "enriched":
             self.skipTest("Requires enriched data")

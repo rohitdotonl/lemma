@@ -68,6 +68,8 @@ Capital letters can change the entry. In the full dictionary try **March**, then
 
 Try **Polish** for the language and **polish** for the verb. The UK and US pronunciations change with the spelling. Type a capitalised prefix to see matching capitalised suggestions. For a sentence, try **polish | She speaks Polish.** or **polish | We studied Polish literature.** The dictionary uses the capitalisation inside the sentence.
 
+Type **faq** to read what **FAQ** means, or try **CEO**, **DNA**, **BRB** and **Caps Lock**. When the lowercase entry only points to another capitalisation, Lemma can open that entry directly. Both spellings share a history record. Saving a meaning keeps the display spelling in Practice.
+
 A single spelling can have different roots and pronunciations. Look up **lives** and switch between noun and verb to see **life** and **live**. Try **lives | He lives in Leeds.** and **lives | We saved three lives.** Both visits share one history entry.
 
 In the full dictionary, compare **belongings** with **belonging**. The plural opens on possessions and the singular opens on the feeling. When a plural resolves to a base word, your library uses that base word. Saving the selected meaning keeps the same definition in Practice.
