@@ -230,7 +230,7 @@ KeyboardPanel {
   readonly property int remaining: Math.max(0, groups.reduce((n, group) => n + group.senses.length, 0) - 1)
   readonly property var firstGroup: groups[selectedGroup] || ({})
   property string selectedSenseId: ""
-  readonly property bool specificName: firstGroup.pos === "name" && !!firstGroup.spelling
+  readonly property bool capitalizedEntry: !!firstGroup.spelling && firstGroup.spelling !== result.key
   readonly property var readings: firstGroup.senses || []
   readonly property int senseIndex: Navigation.readingIndex(readings, selectedSenseId)
   readonly property var firstSense: readings[senseIndex] || ({})
@@ -1175,7 +1175,7 @@ KeyboardPanel {
         }
         Relation {
           id: compareRow
-          readonly property string partner: panel.specificName ? "" : (panel.result.confused || {}).word || ""
+          readonly property string partner: panel.capitalizedEntry ? "" : (panel.result.confused || {}).word || ""
           Layout.fillWidth: true
           title: strings.t("compare")
           words: partner ? [partner] : []
@@ -2165,7 +2165,7 @@ KeyboardPanel {
                 font.family: panel.bookFont
                 font.italic: true
                 visible: !!text
-                text: [!panel.specificName && panel.result.frequency ? strings.t("frequency").arg(panel.result.frequency) : "",
+                text: [!panel.capitalizedEntry && panel.result.frequency ? strings.t("frequency").arg(panel.result.frequency) : "",
                        panel.firstGroup.level ? strings.t("level").arg(panel.firstGroup.level) : ""].filter(Boolean).join("  ·  ")
               }
               Label {
@@ -2202,19 +2202,19 @@ KeyboardPanel {
               Relation {
                 Layout.fillWidth: true
                 title: strings.t("phrases")
-                words: panel.specificName ? [] : (panel.result.expressions || []).concat(panel.relatedPhrases)
+                words: panel.capitalizedEntry ? [] : (panel.result.expressions || []).concat(panel.relatedPhrases)
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
               }
               Relation {
                 Layout.fillWidth: true
                 title: strings.t("family")
-                words: panel.specificName ? [] : panel.result.family || []
+                words: panel.capitalizedEntry ? [] : panel.result.family || []
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
               }
               Relation {
                 Layout.fillWidth: true
                 title: strings.t("combinations")
-                words: panel.specificName ? [] : panel.result.combinations || []
+                words: panel.capitalizedEntry ? [] : panel.result.combinations || []
                 targets: words.reduce((links,w) => { links[w] = w; return links }, {})
               }
               ColumnLayout {
@@ -2259,7 +2259,7 @@ KeyboardPanel {
               }
               UsageNote {
                 Layout.fillWidth: true
-                pair: panel.specificName ? ({}) : panel.result.confused || ({})
+                pair: panel.capitalizedEntry ? ({}) : panel.result.confused || ({})
               }
               ColumnLayout {
                 Layout.fillWidth: true
@@ -2313,10 +2313,10 @@ KeyboardPanel {
 
               ColumnLayout {
                 Layout.fillWidth: true
-                visible: (panel.specificName ? [] : panel.result.origins || []).length > 0
+                visible: (panel.capitalizedEntry ? [] : panel.result.origins || []).length > 0
                 spacing: Style.space(6)
                 DetailHeading { title: strings.t("origin") }
-                Label { Layout.fillWidth: true; font.family: panel.bookFont; font.pixelSize: panel.bodySize; text: (panel.specificName ? [] : panel.result.origins || []).join("\n\n") }
+                Label { Layout.fillWidth: true; font.family: panel.bookFont; font.pixelSize: panel.bodySize; text: (panel.capitalizedEntry ? [] : panel.result.origins || []).join("\n\n") }
               }
 
             }

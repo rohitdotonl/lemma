@@ -29,6 +29,17 @@ class PanelTest(unittest.TestCase):
     def request(self, action, value="", context=""):
         return client.dispatch(self.engine, action, value, context)
 
+    def test_language_suggestion_keeps_case_and_study_details(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs enriched data")
+        words = self.request("suggest", "Polish")["suggestions"]
+        self.assertIn("Polish", words)
+        result = self.request("revisit", "polish", "She speaks Polish.")
+        group = result["groups"][0]
+        card = self.request("study", group["spelling"], group["senses"][0]["id"])["card"]
+        self.assertEqual((card["word"], card["pos"]), ("Polish", "noun"))
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_name_selection_and_history_share_one_key(self):
         if self.engine.data_profile != "enriched":
             self.skipTest("Needs enriched data")
