@@ -96,6 +96,8 @@ In **Library → History**, choose **Turn off history** to stop saving new looku
 
 The full dictionary includes over 1.37 million words and expressions. Entries can include UK and US transcriptions, recordings, idioms, word frequencies and proficiency levels. The [data guide](https://github.com/rohitdotonl/lexcore#data-and-coverage) compares both editions.
 
+Try **permit**, switch between noun and verb, and use **Ctrl+U** for British speech or **Ctrl+Shift+U** for American speech. The local voice follows the selected reading for supported contrasts such as *permit*, *separate* and *lives*. The speaker button plays a recording when available. Lemma can show a transcription without offering a recording that belongs to a different meaning.
+
 If you look up *went*, the entry for *go* shows its usual pronunciation. Expand the details to find **Pronunciation of went** when LexCore has a transcription or recording for that form. The voice shortcuts still speak the main headword.
 
 Install mpv to play Wikimedia recordings. For offline synthesized speech, install eSpeak NG and mpv. The compact edition has phonetic text where available and no recording links.
