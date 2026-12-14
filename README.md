@@ -84,6 +84,10 @@ Open **Library** to search History or Saved words. Type in the same search box t
 
 Select **Library → Saved words → Practice** to review up to ten randomly chosen words from the current list. Filter the list first to focus on a smaller set. Bookmarks save the headword, so practice uses its first reading. You’ll see a sentence with a blank or a definition clue. Entries without a usable clue are skipped.
 
+Choose **Hint** for a first letter and a dot for each remaining letter. For example, a missing *walked* appears as *w·····*. Hints follow the form in the sentence and reset on each card. They appear only for single words of at least three letters in each blank.
+
+LexCore’s enriched study list now has a sentence question for all 2,637 first readings. Some use prewritten AI practice sentences, labelled in the round. A practice-only sentence leaves the original dictionary examples intact. Other saved words can still use definition clues.
+
 Try answering from memory, then press **Enter** or select **Show answer**. **Try again** puts the card at the end of the round. **Got it** or Enter removes it from this round. **Esc** returns to the filtered list. Typing a new filter or leaving Saved words ends the round.
 
 In **Library → History**, choose **Turn off history** to stop saving new lookups and hide recent words on Home. Earlier entries stay in Library. **Turn on history** resumes recording with the next successful lookup.

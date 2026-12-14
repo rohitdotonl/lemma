@@ -46,6 +46,20 @@ def selection():
         return ""
 
 
+def hinted_clue(question):
+    """Give the initials of the exact forms hidden in this sentence."""
+    answers = question.get("answers", [])
+    parts = question["text"].split("____")
+    if not answers or len(parts) != len(answers) + 1:
+        return ""
+    result = parts[0]
+    for answer, suffix in zip(answers, parts[1:]):
+        if not answer.isalpha() or len(answer) < 3:
+            return ""
+        result += answer[0] + "·" * (len(answer) - 1) + suffix
+    return result
+
+
 def practice(engine, words):
     """Build a short round without touching the private library."""
     if not isinstance(words, list) or len(words) > 10 or not all(
@@ -64,7 +78,7 @@ def practice(engine, words):
         cards.append(dict(word=card["word"], pos=card["pos"],
                           definition=card["sense"]["definition"],
                           clue=question["text"], sentence=question.get("sentence", ""),
-                          source=question["source"]))
+                          hint=hinted_clue(question), source=question["source"]))
     return {"cards": cards}
 
 

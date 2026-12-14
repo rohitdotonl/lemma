@@ -30,6 +30,8 @@
   "missingWord": "Fill in the blank",
   "recallWord": "Which word fits this definition?",
   "reveal": "Show answer",
+  "showHint": "Hint",
+  "hideHint": "Hide hint",
   "again": "Try again",
   "gotIt": "Got it",
   "backToSaved": "Back to saved words",

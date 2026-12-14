@@ -27,6 +27,9 @@ KeyboardPanel {
   property int roundSerial: 0
   property var roundCards: []
   property bool revealed: false
+  property bool hintShown: false
+  onRevealedChanged: hintShown = false
+  onRoundStatusChanged: hintShown = false
   readonly property bool practicing: libraryOpen && roundStatus !== ""
 
   function endRound() {
@@ -1824,7 +1827,8 @@ KeyboardPanel {
             font.family: panel.bookFont
             font.pixelSize: panel.revealed ? panel.headingSize : panel.bodySize
             font.bold: panel.revealed
-            text: panel.revealed ? practiceView.card.word || "" : practiceView.card.clue || ""
+            text: panel.revealed ? practiceView.card.word || ""
+              : panel.hintShown && practiceView.card.hint ? practiceView.card.hint : practiceView.card.clue || ""
           }
           Label {
             Layout.fillWidth: true
@@ -1849,6 +1853,16 @@ KeyboardPanel {
               horizontalPadding: 0
               text: strings.t(!practiceView.ready ? "backToSaved" : panel.revealed ? "gotIt" : "reveal")
               onClicked: panel.advanceRound(false)
+            }
+            Action {
+              id: hintControl
+              visible: practiceView.ready && !panel.revealed && !!practiceView.card.hint
+              horizontalPadding: 0
+              text: strings.t(panel.hintShown ? "hideHint" : "showHint")
+              onClicked: {
+                panel.hintShown = !panel.hintShown
+                if (panel.search) panel.search.forceActiveFocus()
+              }
             }
             Action {
               visible: practiceView.ready && panel.revealed

@@ -44,7 +44,8 @@ class PanelTest(unittest.TestCase):
     def test_practice_falls_back_to_definition_or_verified_form(self):
         if self.engine.data_profile != "enriched":
             self.skipTest("Needs enriched sources")
-        cards = self.request("practice", ["menacing", "lives"])["cards"]
+        with patch("lexcore.study.passage", return_value=(None, [])):
+            cards = self.request("practice", ["menacing", "lives"])["cards"]
         self.assertEqual(len(cards), 2)
         self.assertEqual(cards[0]["sentence"], "")
         self.assertIn("life", cards[1]["clue"].lower())
@@ -54,6 +55,18 @@ class PanelTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.request("practice", value)
         self.assertEqual(self.request("practice", []), {"cards": []})
+
+    def test_hint_uses_the_missing_forms_and_never_the_whole_answer(self):
+        self.assertEqual(client.hinted_clue(dict(text="____ and ____.", answers=["Goose", "geese"])),
+                         "G···· and g····.")
+        for words in ([], ["go"], ["ice cream"], ["cats", "dogs"]):
+            self.assertEqual(client.hinted_clue(dict(text="____", answers=words)), "")
+        if self.engine.data_profile == "enriched":
+            card = self.request("practice", ["acidic"])["cards"][0]
+            self.assertEqual(card["source"], "lexcore-ai")
+            self.assertIn("a·····", card["hint"])
+            self.assertNotIn("acidic", card["hint"])
+            self.assertEqual(self.request("library")["history"], [])
 
     def test_explanation_travels_with_reading(self):
         if self.engine.data_profile != "enriched":
