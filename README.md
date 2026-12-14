@@ -10,7 +10,7 @@ For a quick tour, look up *antics* or *queue* to see an everyday meaning first. 
 
 ## Two ways to read a meaning
 
-Some short definitions use a word you may also need to look up. Under *visibility*, choose **What does “visible” mean?** to read its definition in place. Select the revealed text to open the matching entry. Expanding the explanation alone leaves history unchanged.
+Some short definitions use a word you may also need to look up. Under *visibility*, choose **What does “visible” mean?** to read its definition in place. Select the revealed text to open the matching entry. Expanding the explanation alone leaves history unchanged. Try *palaeontologist* or *paleontologist* to see the meaning of *paleontology* without losing your place. When a definition starts with *not* or *without*, the explanation describes the word that follows it.
 
 The dictionary definition stays in place. Choose **Explain simply** under a meaning to reveal a second explanation in plain English. Choose **Hide explanation** to fold it away. For example, *collaboration* becomes “Working together on something.” Try *meticulous* or compare the different meanings of *resilient* with the enriched database. Each meaning opens independently. Following another word resets the explanation.
 
