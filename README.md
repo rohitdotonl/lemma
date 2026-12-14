@@ -44,6 +44,8 @@ Fresh full installations include LexCore’s index of parent meanings. For an ex
 
 ## Find a meaning
 
+Examples favour readable sentences over short fragments. Their order can change independently of the selected meaning.
+
 For a long entry such as *run*, expand **Other meanings**. A heading such as **To flow.** marks a range of nearby meanings that share a broader definition in the enriched dictionary. The numbers follow the original entry, even when the selected meaning appears above the list. Each meaning keeps its own examples and bookmark target.
 
 Click the book icon and start typing. Suggestions appear from the first letter, with parts of speech beside each word. Type more letters to narrow the list. Use **↑** and **↓** to choose a suggestion and **Enter** to open it. If the list is empty, press **Enter** to check the spelling.
