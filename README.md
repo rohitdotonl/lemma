@@ -40,6 +40,8 @@ Run the same command to update the code and verify your existing indexes. The fi
 
 To review the code first, read the script and the Python installers in [Lemma](install.py) and [LexCore](https://github.com/rohitdotonl/lexcore/blob/main/install.py). For a manual install, install LexCore first, then run `python3 install.py` from this checkout. Run `omarchy-shell shell reloadPlugins` followed by `omarchy-bar put lexcore.lemma`. On an upgrade use the ID printed at the end of the installation path.
 
+Fresh full installations include LexCore’s index of parent meanings. For an existing full installation, use the same shell installer with `--parents` once. It fetches the verified English Wiktionary archive again (534 MB) and adds about 4.8 MiB locally. Lemma uses the combined wording for dependent fragments such as *legislator* in the entry, daily preview and practice answer. Earlier engines still show the source wording.
+
 ## Find a meaning
 
 Click the book icon and start typing. Suggestions appear from the first letter, with parts of speech beside each word. Type more letters to narrow the list. Use **↑** and **↓** to choose a suggestion and **Enter** to open it. If the list is empty, press **Enter** to check the spelling.

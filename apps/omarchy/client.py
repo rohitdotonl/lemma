@@ -76,7 +76,7 @@ def practice(engine, words):
         if not question:
             continue
         cards.append(dict(word=card["word"], pos=card["pos"],
-                          definition=card["sense"]["definition"],
+                          definition=card["sense"].get("displayDefinition") or card["sense"]["definition"],
                           clue=question["text"], sentence=question.get("sentence", ""),
                           hint=hinted_clue(question), source=question["source"]))
     return {"cards": cards}

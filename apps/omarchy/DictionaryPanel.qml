@@ -1021,7 +1021,8 @@ KeyboardPanel {
         Layout.fillWidth: true
         id: gloss
         readonly property string baseWord: definition.sense.baseWord || ""
-        readonly property string wording: (definition.sense.reference && definition.sense.reference.definition) || definition.sense.definition || ""
+        readonly property string wording: (definition.sense.reference && definition.sense.reference.definition)
+          || definition.sense.displayDefinition || definition.sense.definition || ""
         textFormat: baseWord ? Text.StyledText : Text.PlainText
         text: baseWord ? Reading.formGloss(wording, baseWord) : wording
         linkColor: panel.foreground

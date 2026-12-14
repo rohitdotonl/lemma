@@ -17,7 +17,7 @@ def daily_preview(engine, result):
                      and "…" not in s and "..." not in s and "[" not in s), None)
     return {
         "key": result["key"], "word": result["word"], "pos": group["pos"],
-        "definition": sense.get("summary") or sense["definition"],
+        "definition": sense.get("displayDefinition") or sense.get("summary") or sense["definition"],
         "examples": [sentence] if sentence else [],
         "exampleSources": {sentence: sense.get("exampleSources", {}).get(sentence)} if sentence else {},
         "exampleForms": engine.example_forms(result) if sentence else [],
@@ -36,7 +36,7 @@ def daily_entry(engine, day):
             continue
         group = result["groups"][0]
         sense = group["senses"][0]
-        gloss = sense.get("summary") or sense["definition"]
+        gloss = sense.get("displayDefinition") or sense.get("summary") or sense["definition"]
         if (not sense["examples"] or not 18 <= len(gloss) <= 115
                 or sense.get("inflection") or set(sense["tags"]) - {
                     "transitive", "intransitive", "countable", "uncountable"
