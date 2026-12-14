@@ -929,6 +929,7 @@ KeyboardPanel {
     property int senseNumber: 0
     property bool explaining: false
     readonly property string explanationText: Reading.explanation(sense)
+    readonly property var baseReading: sense.baseReading || ({})
     onSenseChanged: explaining = false
     spacing: Style.space(8)
 
@@ -957,7 +958,7 @@ KeyboardPanel {
         text: baseWord ? Reading.formGloss(wording, baseWord) : wording
         linkColor: panel.foreground
         function followBase() {
-          if (baseWord) panel.lookup(baseWord, true, panel.activeContext)
+          if (baseWord) panel.lookup(baseWord, true, panel.activeContext, definition.baseReading.id)
         }
         onLinkActivated: followBase()
         HoverHandler {
@@ -1002,6 +1003,26 @@ KeyboardPanel {
         font.italic: true
         color: panel.subdued
         font.pixelSize: panel.smallSize
+      }
+      ColumnLayout {
+        Layout.fillWidth: true
+        visible: definition.primary && !!definition.baseReading.preview
+        spacing: Style.space(3)
+        Label {
+          Layout.fillWidth: true
+          text: strings.t("possibleMeaning")
+          color: panel.subdued
+          font.family: panel.bookFont
+          font.italic: true
+          font.pixelSize: panel.smallSize
+        }
+        Label {
+          Layout.fillWidth: true
+          text: definition.baseReading.definition || ""
+          textFormat: Text.PlainText
+          font.family: panel.bookFont
+          font.pixelSize: panel.bodySize
+        }
       }
       Action {
         visible: !!definition.explanationText
