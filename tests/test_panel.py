@@ -51,6 +51,20 @@ class PanelTest(unittest.TestCase):
             self.assertEqual(result["groups"][0]["pos"], pos)
         self.assertEqual(self.request("library")["history"], ["draft"])
 
+    def test_repeated_noun_in_different_clauses(self):
+        if not self.engine.sense_model or self.engine.data_profile != "enriched":
+            self.skipTest("Requires the optional sense model")
+        ids = set()
+        for clause, cue in (("She deposited cash at the bank", "money"),
+                            ("then sat on the river bank", "river")):
+            group = self.request("lookup", "bank", clause)["groups"][0]
+            self.assertEqual(group["pos"], "noun")
+            sense = group["senses"][0]
+            self.assertIn(cue, sense["definition"].lower())
+            ids.add(sense["id"])
+        self.assertEqual(len(ids), 2)
+        self.assertEqual(self.request("library")["history"], ["bank"])
+
     def test_form_link_preserves_the_context_and_original_entry(self):
         if self.engine.data_profile != "enriched" or not self.engine.reverse("")["vectors"]:
             self.skipTest("Needs enriched data with semantic ranking")

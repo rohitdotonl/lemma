@@ -26,7 +26,9 @@ A fresh install downloads about 606 MB from 14 source files and takes several mi
 
 For optional offline semantic ranking, replace `| bash` in the install command with `| bash -s -- --semantic`. This downloads about 31 MB of pinned [MinishLab English embeddings](https://huggingface.co/minishlab/potion-base-8M) and builds a local search index. Allow about 42 MiB of additional disk space for the full edition or 35 MiB for compact. Once installed, ordinary updates reuse the model. No account, hosted inference or API key is required.
 
-For closer distinctions between meanings, use `| bash -s -- --senses` instead. This installs the full dictionary, the vectors above and [Ettin-150m-WSD](https://huggingface.co/sign/Ettin-150m-WSD). It requires [uv](https://docs.astral.sh/uv/) and compatible Python wheels. Allow about 360 MiB beyond the vector installation on Linux ARM64, plus temporary build space. This option upgrades compact data to full. Ordinary updates retain it.
+For a lightweight grammar upgrade, use `| bash -s -- --syntax`. This selects the part of speech from a sentence, as in *The sun rose at six* and *The red rose was beautiful*. It needs the full dictionary and adds about 2.4 MB. It works without the vector index or a separate inference runtime. The shell installer upgrades compact data to full.
+
+For closer distinctions between meanings, use `| bash -s -- --senses` instead. This installs the full dictionary, the grammar upgrade, the vectors above and [Ettin-150m-WSD](https://huggingface.co/sign/Ettin-150m-WSD). It requires [uv](https://docs.astral.sh/uv/) and compatible Python wheels. Allow about 360 MiB beyond the vector installation on Linux ARM64, plus temporary build space. This option upgrades compact data to full. Ordinary updates retain installed options. If you installed the sense model before the grammar upgrade, run the installer once with `--syntax` to add it.
 
 The extra model compares competing definitions when you supply a sentence. It starts on the first eligible lookup and runs locally on the CPU. A plain word search skips it. It can still pick the wrong meaning, so other readings remain available. If the model cannot load, ordinary ranking continues.
 
@@ -62,7 +64,7 @@ In **Word choice**, select an underlined word to open the meaning shown beside i
 
 When a part of speech has several meanings, use **‹** and **›** beside the count to move through them. The definition, examples, related words and pronunciation change together. Moving past the end returns to the first meaning. Back and Forward remember your choice during the session. Switching meanings never creates a history entry.
 
-Double-click a word in the reading text to look it up using the surrounding sentence. Follow underlined links with one click. Use **Alt+Left** and **Alt+Right** to retrace your steps. The panel keeps up to 50 entries in memory with their reading positions.
+Double-click a word in the reading text to look it up using the surrounding sentence. When the same word appears twice in separate clauses, Lemma can use the clause you clicked. For example, the two occurrences of *bank* in “She deposited cash at the bank, then sat on the river bank” can open different readings. Follow underlined links with one click. Use **Alt+Left** and **Alt+Right** to retrace your steps. The panel keeps up to 50 entries in memory with their reading positions.
 
 ## Home and Library
 
@@ -113,6 +115,8 @@ omarchy-shell lexcore.lemma lookupContext bank 'We sat on the river bank.'
 With a sentence, LexCore uses grammar and nearby words to choose a likely meaning. Try `lookupContext draft 'I will draft the report.'` for the verb and `lookupContext draft 'I sent the first draft of my essay.'` for the noun. Both lookups share a single History entry for *draft* when history is enabled. The sentence stays out of your library.
 
 ## Privacy
+
+The optional grammar upgrade downloads a pinned English Web Treebank training file from GitHub during installation and learns the weights locally. It never trains on your searches or sends your sentences to GitHub.
 
 Lemma has no account, analytics or cloud sync. Searches run locally. The app stores its library in `$XDG_DATA_HOME/omarchy-dictionary/library.sqlite3`, normally `~/.local/share/omarchy-dictionary/library.sqlite3`. The file is ordinary SQLite. Anyone with access to it can read the entries.
 

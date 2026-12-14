@@ -34,3 +34,14 @@ assert.equal(reading.formGloss('plural of cats', 'cat'), 'plural of cats')
 
 assert.equal(reading.comparisonText({word:'x & y',definition:'<test>',tags:['informal','transitive']}),
              '<a href="comparison"><b>x &amp; y</b></a>  <i>informal</i>  &lt;test&gt;')
+
+const repeated = 'She deposited cash at the bank, then sat on the river bank.'
+assert.equal(reading.at(repeated, repeated.indexOf('bank')).context, 'She deposited cash at the bank')
+assert.equal(reading.at(repeated, repeated.lastIndexOf('bank')).context, 'then sat on the river bank')
+const triple = 'Book a seat; she read a book and I will book a hotel.'
+assert.equal(reading.at(triple, 0).context, 'Book a seat')
+assert.equal(reading.at(triple, triple.indexOf('book')).context, 'she read a book')
+assert.equal(reading.at(triple, triple.lastIndexOf('book')).context, 'I will book a hotel')
+assert.equal(reading.at('They book a book.', 5).context, 'They book a book')
+assert.equal(reading.at('Run, run home!', 0).context, 'Run, run home')
+assert.equal(reading.at('We ate, and then left.', 4).context, 'We ate, and then left')

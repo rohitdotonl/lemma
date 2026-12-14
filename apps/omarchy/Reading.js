@@ -37,6 +37,23 @@ function example(text, forms) {
     return output + escapeText(text.slice(last))
 }
 
+// Keep the whole sentence unless the clicked spelling occurs more than once.
+// Prefer punctuation to a conjunction when both can separate the two uses.
+function clauseBoundary(text, start, end, right) {
+    var gap = text.slice(start, end)
+    var separator = /[;:—–]|,\s*(?:(?:and|but|or|yet|while|whereas)\b)?/gi
+    var match = separator.exec(gap)
+    if (!match) {
+        separator = /\b(?:and|but|or|yet|while|whereas)\b/gi
+        match = separator.exec(gap)
+    }
+    if (!match) return -1
+    if (!right) return start + match.index
+    var next
+    while ((next = separator.exec(gap)) !== null) match = next
+    return start + match.index + match[0].length
+}
+
 function at(text, pos) {
     var words = tokens(text)
     for (var i = 0; i < words.length; ++i) {
@@ -45,6 +62,22 @@ function at(text, pos) {
         var a = w.start, b = w.end
         while (a > 0 && w.start - a < 400 && !/[.!?\n]/.test(text[a - 1])) --a
         while (b < text.length && b - w.end < 400 && !/[.!?\n]/.test(text[b])) ++b
+        var left = a, right = b
+        for (var j = 0; j < words.length; ++j) {
+            var other = words[j]
+            if (j === i || other.start < a || other.end > b ||
+                    other.word.toLowerCase() !== w.word.toLowerCase()) continue
+            if (j < i) {
+                left = clauseBoundary(text, other.end, w.start, true)
+            } else {
+                right = clauseBoundary(text, w.end, other.start, false)
+                break
+            }
+        }
+        if (left >= 0 && right >= 0 && (left !== a || right !== b)) {
+            var clause = text.slice(left, right).trim()
+            if (tokens(clause).length >= 3) return {word: w.word, context: clause}
+        }
         return {word: w.word, context: text.slice(a, b).trim()}
     }
     return null
