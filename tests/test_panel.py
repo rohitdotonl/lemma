@@ -307,6 +307,20 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(page["groups"][0]["senses"][0]["id"], link["id"])
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_phrase_link_uses_the_whole_expression(self):
+        if self.engine.data_profile != "enriched" or not self.engine.sense_model:
+            self.skipTest("Needs --senses")
+        for sentence, clue in [
+            ("She turned down a generous job offer.", "offer"),
+            ("The music was too loud, so he turned it down.", "volume"),
+        ]:
+            link = self.request("revisit", "turned", sentence)["expression"]
+            self.assertEqual(link["word"], "turn down")
+            self.assertIn(clue, link["definition"].lower())
+            page = self.request("revisit", link["word"], link["definition"])
+            self.assertEqual(page["groups"][0]["senses"][0]["id"], link["id"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_reverse_suggestions_are_private(self):
         self.assertEqual(self.request("suggest", "?")["hint"], "describeWord")
         self.assertEqual(self.request("suggest", "?" + "a"*513)["hint"], "descriptionLong")
