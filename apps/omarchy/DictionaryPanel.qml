@@ -45,7 +45,8 @@ KeyboardPanel {
     if (!libraryOpen || libraryView !== "saved" || !libraryWords.length || practicing) return
     candidateIndex = -1
     roundStatus = "loading"
-    enqueue("practice", Practice.sample(libraryWords, Math.random), ++roundSerial)
+    const words = Practice.sample(libraryWords, Math.random)
+    enqueue("practice", Practice.prompts(words, libraryData.savedReadings), ++roundSerial)
     if (search) search.forceActiveFocus()
   }
 
@@ -580,7 +581,19 @@ KeyboardPanel {
     suggestTimer.restart()
   }
 
+  function toggleBookmark() {
+    const saved = showingRecent ? daily.saved : bookmarked
+    const word = showingRecent ? daily.key : firstGroup.spelling || result.key
+    const id = showingRecent ? daily.senseId : firstSense.id
+    enqueue(saved ? "remove" : "save", word, 0, false, saved ? "" : id)
+  }
+
   function openCandidate(word) {
+    if (libraryOpen) {
+      const id = libraryView === "saved" ? Practice.target(libraryData.savedReadings, word) : ""
+      lookup(word, true, "", id)
+      return
+    }
     // Rank the entry using the dictionary gloss. Keep the description out of the trail.
     lookup(word, true, reverseMode ? candidateDefinitions[word] || "" : "")
   }
@@ -589,7 +602,7 @@ KeyboardPanel {
     if (practicing) { advanceRound(false); return }
     if (libraryOpen) {
       const selected = libraryWords[Math.max(0, candidateIndex)]
-      if (selected) lookup(selected, true)
+      if (selected) openCandidate(selected)
       return
     }
     if (value.trim().startsWith("?")) {
@@ -1451,7 +1464,7 @@ KeyboardPanel {
     Shortcut { sequence: "Ctrl+U"; enabled: panel.opened; onActivated: panel.offlineSpeech("UK") }
     Shortcut { sequence: "Ctrl+Shift+U"; enabled: panel.opened; onActivated: panel.offlineSpeech("US") }
     Shortcut { sequence: "Ctrl+L"; enabled: panel.opened; onActivated: { field.forceActiveFocus(); field.selectAll() } }
-    Shortcut { sequence: "Ctrl+D"; enabled: panel.opened && !!panel.readingEntry.key && !panel.libraryOpen; onActivated: panel.enqueue((panel.showingRecent ? panel.daily.saved : panel.bookmarked) ? "remove" : "save", panel.readingEntry.key) }
+    Shortcut { sequence: "Ctrl+D"; enabled: panel.opened && !!panel.readingEntry.key && !panel.libraryOpen; onActivated: panel.toggleBookmark() }
     Shortcut { sequence: "Ctrl+C"; enabled: panel.opened && !!panel.result.key && !panel.libraryOpen && !field.selectedText; onActivated: panel.copyDefinition() }
     Shortcut { sequence: "Alt+Up"; enabled: panel.canStep; onActivated: panel.stepSense(-1) }
     Shortcut { sequence: "Alt+Down"; enabled: panel.canStep; onActivated: panel.stepSense(1) }
@@ -1760,7 +1773,7 @@ KeyboardPanel {
             Action {
               iconText: panel.daily.saved ? "󰃀" : "󰃃"
               tooltipText: strings.t(panel.daily.saved ? "remove" : "save")
-              onClicked: panel.enqueue(panel.daily.saved ? "remove" : "save", panel.daily.key)
+              onClicked: panel.toggleBookmark()
             }
           }
           Label {
@@ -2048,7 +2061,7 @@ KeyboardPanel {
               Controls.ToolTip.visible: !!panel.notice && visible && panel.opened
               Controls.ToolTip.text: panel.notice
               Accessible.name: strings.t(panel.bookmarked ? "remove" : "save")
-              onClicked: panel.enqueue(panel.bookmarked ? "remove" : "save", panel.result.key)
+              onClicked: panel.toggleBookmark()
             }
           }
           Label {

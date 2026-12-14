@@ -67,13 +67,22 @@ def hinted_clue(question):
 
 def practice(engine, words):
     """Build a short round without touching the private library."""
-    if not isinstance(words, list) or len(words) > 10 or not all(
-            isinstance(word, str) and len(word) <= 512 for word in words):
+    if not isinstance(words, list) or len(words) > 10:
         raise ValueError("Invalid practice list")
     cards = []
-    for word in dict.fromkeys(words):
-        card = engine.study(word)["card"]
-        if not card or card["word"] != normalized(word):
+    seen = set()
+    for item in words:
+        word = item.get("word") if isinstance(item, dict) else item
+        sid = item.get("senseId") if isinstance(item, dict) else None
+        if (not isinstance(word, str) or len(word) > 512 or
+                (sid is not None and (not isinstance(sid, str) or len(sid) > 128))):
+            raise ValueError("Invalid practice entry")
+        key = normalized(word)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        card = engine.study(word, sense_id=sid)["card"]
+        if not card or normalized(card["word"]) != key:
             continue
         question = card["prompt"] or card["recall"]
         if not question and card["sense"].get("baseWord"):
@@ -131,8 +140,17 @@ def dispatch(engine, action, argument="", context=""):
     if not key:
         return {"invalid": True}
     if action in ("forget", "save", "remove"):
+        reading = None
+        if action == "save" and context:
+            # Save only the canonical display spelling and a verified sense ID.
+            entry = engine.lookup(argument, exact=True, fields=["id"], example_limit=0)
+            group = next((g for g in entry.get("groups", []) if any(
+                s["id"] == context for s in g["senses"])), None)
+            if not group or entry["key"] != key:
+                raise ValueError("Unknown bookmark meaning")
+            reading = (group.get("spelling", key), context)
         with library.connect(engine) as db:
-            return library.update(db, action, key)
+            return library.update(db, action, key, reading=reading)
     if action not in ("lookup", "revisit"):
         return {"invalid": True}
 

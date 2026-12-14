@@ -29,3 +29,11 @@ test('the answer stays hidden until revealed and only a retry returns the card',
     assert.deepEqual(practice.advance(state.cards, true, true).cards, ['first'])
     assert.equal(practice.advance(state.cards, true, false).cards.length, 0)
 })
+
+test('only sampled words carry a saved meaning into practice', () => {
+    const selected = {March: 'month', bank: 'river'}
+    const prompts = practice.prompts(['bank', 'old', 'constructor'], selected)
+    assert.deepEqual(JSON.parse(JSON.stringify(prompts)), [{word:'bank', senseId:'river'}, 'old', 'constructor'])
+    assert.equal(practice.target(undefined, 'old'), '')
+    assert.equal(practice.target(selected, 'March'), 'month')
+})

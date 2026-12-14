@@ -52,6 +52,51 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(self.request("lookup", "march")["word"], "march")
         self.assertEqual(self.request("library")["history"], ["march"])
 
+    def test_bookmark_remembers_selected_meaning_without_storing_context(self):
+        sentence = "A private sentence about a bank."
+        entry = self.request("revisit", "bank", sentence)
+        default = self.engine.lookup("bank")["groups"][0]["senses"][0]["id"]
+        meaning = next(s for group in entry["groups"] for s in group["senses"]
+                       if s["id"] != default and self.engine.study("bank", sense_id=s["id"])["card"]["recall"])
+        self.request("disableHistory")
+        self.request("save", "bank", meaning["id"])
+        self.request("save", "bank", default)
+        data = self.request("library")
+        self.assertEqual(data["saved"], ["bank"])
+        self.assertEqual(data["savedReadings"], {"bank": meaning["id"]})
+        prompt = [{"word": "bank", "senseId": data["savedReadings"]["bank"]}]
+        with patch.object(client.library, "connect", side_effect=AssertionError("private state")):
+            card = self.request("practice", prompt)["cards"][0]
+        self.assertEqual(card["definition"], meaning.get("displayDefinition") or meaning["definition"])
+        self.assertEqual(self.request("clearHistory")["savedReadings"], data["savedReadings"])
+        with client.library.connect(self.engine) as db:
+            self.assertNotIn(sentence, " ".join(db.iterdump()))
+        self.request("remove", "bank")
+        self.request("save", "bank")
+        self.assertNotIn("savedReadings", self.request("library"))
+        self.assertEqual(self.request("library")["history"], [])
+
+    def test_unknown_bookmark_cannot_store_text_or_guess_a_meaning(self):
+        with self.assertRaises(ValueError):
+            self.request("save", "bank", "some private text")
+        self.assertFalse(self.request("library")["saved"])
+        self.assertEqual(self.request("practice", [{"word": "bank", "senseId": "stale"}])["cards"], [])
+
+    def test_name_bookmark_keeps_spelling_and_one_normalized_key(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs enriched data")
+        entry = self.request("revisit", "March")
+        sid = entry["groups"][0]["senses"][0]["id"]
+        self.request("save", "March", sid)
+        self.assertTrue(self.request("revisit", "march")["saved"])
+        data = self.request("library")
+        self.assertEqual(data["saved"], ["March"])
+        card = self.request("practice", [{"word": "March", "senseId": sid}])["cards"][0]
+        self.assertEqual((card["word"], card["pos"]), ("March", "name"))
+        self.request("remove", "march")
+        self.assertFalse(self.request("library")["saved"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_practice_is_stateless_and_masks_the_answer(self):
         with patch.object(client.library, "connect", side_effect=AssertionError("private state")):
             cards = self.request("practice", ["book", "bank", "book", "zzzzzzzzzzzzqx"])["cards"]

@@ -16,7 +16,7 @@ def daily_preview(engine, result):
     sentence = next((s for s in examples if len(s) <= 115 and s.endswith((".", "!", "?"))
                      and "…" not in s and "..." not in s and "[" not in s), None)
     return {
-        "key": result["key"], "word": result["word"], "pos": group["pos"],
+        "key": result["key"], "word": result["word"], "pos": group["pos"], "senseId": sense["id"],
         "definition": sense.get("displayDefinition") or sense.get("summary") or sense["definition"],
         "examples": [sentence] if sentence else [],
         "exampleSources": {sentence: sense.get("exampleSources", {}).get(sentence)} if sentence else {},

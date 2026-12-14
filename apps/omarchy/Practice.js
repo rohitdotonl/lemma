@@ -18,3 +18,15 @@ function advance(cards, revealed, again) {
     if (again) rest.push(cards[0])
     return {cards: rest, revealed: false}
 }
+
+function target(readings, word) {
+    const id = (readings || {})[word]
+    return typeof id === "string" ? id : ""
+}
+
+function prompts(words, readings) {
+    return words.map(word => {
+        const id = target(readings, word)
+        return id ? {word: word, senseId: id} : word
+    })
+}

@@ -27,6 +27,11 @@ def connect(engine=None):
                 name TEXT PRIMARY KEY, enabled INTEGER NOT NULL CHECK(enabled IN (0,1))
             );
             CREATE TABLE IF NOT EXISTS saved (word TEXT PRIMARY KEY, saved_at INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS saved_readings (
+                word TEXT PRIMARY KEY, spelling TEXT NOT NULL, sense_id TEXT NOT NULL
+            );
+            CREATE TRIGGER IF NOT EXISTS forget_reading AFTER DELETE ON saved
+            BEGIN DELETE FROM saved_readings WHERE word = OLD.word; END;
         """)
         if db.execute("PRAGMA user_version").fetchone()[0] == 0:
             db.execute("BEGIN IMMEDIATE")
@@ -75,8 +80,16 @@ def configure_history(db, action):
 
 
 def contents(db):
-    rows = db.execute("SELECT word FROM saved ORDER BY saved_at DESC, word")
-    return {"historyEnabled": history_enabled(db), "history": history(db), "saved": [row[0] for row in rows]}
+    rows = db.execute("""
+        SELECT coalesce(r.spelling, s.word), r.sense_id
+        FROM saved s LEFT JOIN saved_readings r ON r.word = s.word
+        ORDER BY s.saved_at DESC, s.word
+    """).fetchall()
+    result = {"historyEnabled": history_enabled(db), "history": history(db), "saved": [word for word, _ in rows]}
+    readings = {word: sid for word, sid in rows if sid}
+    if readings:
+        result["savedReadings"] = readings
+    return result
 
 
 def saved(db, key):
@@ -92,12 +105,14 @@ def record(db, key):
     )
 
 
-def update(db, action, key):
+def update(db, action, key, *, reading=None):
     if action == "forget":
         db.execute("DELETE FROM history WHERE query = ?", (key,))
         return {"key": key}
     if action == "save":
-        db.execute("INSERT OR IGNORE INTO saved VALUES (?, ?)", (key, time.time_ns()))
+        added = db.execute("INSERT OR IGNORE INTO saved VALUES (?, ?)", (key, time.time_ns()))
+        if added.rowcount and reading:
+            db.execute("INSERT INTO saved_readings VALUES (?, ?, ?)", (key, *reading))
     elif action == "remove":
         db.execute("DELETE FROM saved WHERE word = ?", (key,))
     else:
