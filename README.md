@@ -32,7 +32,7 @@ For optional offline semantic ranking, replace `| bash` in the install command w
 
 For a lightweight grammar upgrade, use `| bash -s -- --syntax`. This selects the part of speech from a sentence, as in *The sun rose at six* and *The red rose was beautiful*. It can also recognise a common form like *asked* or *books* without a sentence when the dictionary confirms the base word. It needs the full dictionary and adds about 2.4 MB. It works without the vector index or a separate inference runtime. The shell installer upgrades compact data to full.
 
-For closer distinctions between meanings, use `| bash -s -- --senses` instead. This installs the full dictionary, the grammar upgrade, the vectors above and [Ettin-150m-WSD](https://huggingface.co/sign/Ettin-150m-WSD). It requires [uv](https://docs.astral.sh/uv/) and compatible Python wheels. Allow about 360 MiB beyond the vector installation on Linux ARM64, plus temporary build space. This option upgrades compact data to full. Ordinary updates retain installed options. If you already have the sense model, rerun the installer with `--syntax` to upgrade older grammar files. When two close verb meanings differ over whether the verb takes an object, LexCore checks the surrounding words. Compare *We tried to budge the wardrobe* with *The wardrobe would not budge*. This runs offline.
+For closer distinctions between meanings, use `| bash -s -- --senses` instead. This installs the full dictionary, the grammar upgrade, the vectors above and [Ettin-150m-WSD](https://huggingface.co/sign/Ettin-150m-WSD). It requires [uv](https://docs.astral.sh/uv/) and compatible Python wheels. Allow about 360 MiB beyond the vector installation on Linux ARM64, plus temporary build space. This option upgrades compact data to full. Ordinary updates retain installed options. If you already have the sense model, rerun the installer with `--syntax` to upgrade older grammar files. When two close verb meanings differ over whether the verb takes an object, LexCore checks the surrounding words. Compare *We tried to budge the wardrobe* with *The wardrobe would not budge*. This runs offline. The same upgrade uses sentence style to reconsider an archaic or obsolete first choice in contemporary writing. It can still misread short sentences and historical quotations.
 
 The extra model compares competing definitions when you supply a sentence. It starts on the first eligible lookup and runs locally on the CPU. A plain word search skips it. It can still pick the wrong meaning, so other readings remain available. If the model cannot load, ordinary ranking continues.
 
@@ -146,7 +146,7 @@ With a sentence, LexCore uses grammar and nearby words to choose a likely meanin
 
 ## Privacy
 
-The optional grammar upgrade downloads a pinned English Web Treebank training file from GitHub during installation and learns the weights locally. It never trains on your searches or sends your sentences to GitHub.
+The optional grammar upgrade downloads a pinned English Web Treebank training file from GitHub during installation and learns the weights locally. With the sense model installed, LexCore also learns writing style from examples in the local dictionary. It never trains on your searches or sends your sentences to GitHub.
 
 Lemma has no account, analytics or cloud sync. Searches run locally. The app stores its library in `$XDG_DATA_HOME/omarchy-dictionary/library.sqlite3`, normally `~/.local/share/omarchy-dictionary/library.sqlite3`. The file is ordinary SQLite. Anyone with access to it can read the entries.
 
