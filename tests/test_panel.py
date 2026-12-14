@@ -295,6 +295,18 @@ class PanelTest(unittest.TestCase):
         self.assertIn("separable", first["tags"])
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_pronoun_phrase_and_link_resolve_to_verb(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs transitive verb labels")
+        direct = self.request("revisit", "tripped him up")
+        self.assertEqual(direct["key"], "trip up")
+        self.assertIn("transitive", direct["groups"][0]["senses"][0]["tags"])
+        link = self.request("revisit", "broke", "They broke it apart.")["expression"]
+        self.assertEqual(link["word"], "break apart")
+        page = self.request("revisit", link["word"], link["definition"])
+        self.assertEqual(page["groups"][0]["senses"][0]["id"], link["id"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_reverse_suggestions_are_private(self):
         self.assertEqual(self.request("suggest", "?")["hint"], "describeWord")
         self.assertEqual(self.request("suggest", "?" + "a"*513)["hint"], "descriptionLong")
