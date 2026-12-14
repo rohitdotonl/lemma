@@ -74,7 +74,7 @@ The sentence helps LexCore put the most likely meaning first. The enriched insta
 
 With the optional syntax model, try **stockpiling | People began stockpiling food and water.** When the noun comes first, **Also possible** can offer **verb form of stockpile**. Choosing it switches the grammatical tab without another history record. The suggested verb meaning can still need checking.
 
-With the optional sense model, try **light | The light was fading.** When two readings are close, **Also possible** offers a second meaning below the examples. Select it to read that meaning in the same entry. This leaves history unchanged. You can still browse the other meanings if neither fits.
+With the optional sense model, try **light | The light was fading.** When two readings are close, **Also possible** offers a second meaning below the examples. If the first reading is marked *obsolete*, *archaic* or *dated*, a short alternative can appear even when the scores are further apart. Select it to read that meaning in the same entry. This leaves history unchanged. You can still browse the other meanings if neither fits.
 
 When a sentence contains an expression such as *banked on*, Lemma can show a link to *bank on* with its meaning. Try **turned | She turned the light off.** with enriched data. Lemma can recognise *turn off* even with words in between. Follow the link to open the previewed meaning. Expanded details include grammar explanations, word forms, related expressions and short comparisons of synonyms when the sources support them. Each regional pronunciation can show alternative vowel sounds.
 
