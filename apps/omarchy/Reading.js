@@ -97,8 +97,10 @@ function exampleHeading(examples, sources) {
 }
 
 function formGloss(text, word) {
-    if (!word || !text.endsWith(" " + word)) return escapeText(text)
-    return escapeText(text.slice(0, -word.length)) + '<a href="base">' + escapeText(word) + '</a>'
+    const ending = text.endsWith(".") ? "." : ""
+    const gloss = ending ? text.slice(0, -1) : text
+    if (!word || !gloss.endsWith(" " + word)) return escapeText(text)
+    return escapeText(gloss.slice(0, -word.length)) + '<a href="base">' + escapeText(word) + '</a>' + ending
 }
 
 function comparisonText(item) {
@@ -117,4 +119,16 @@ function alternative(group, current) {
         first.reference || second.reference || first.inflection || second.inflection)
         return ""
     return second.definition || ""
+}
+
+function formAlternative(groups, group, current) {
+    if (!group || !group.formAlternativeId || !group.senses || !group.senses.length ||
+        group.senses[0].id !== current) return null
+    for (let index = 0; index < groups.length; index++) {
+        const other = groups[index]
+        const form = other.senses && other.senses[0]
+        if (other.pos === "verb" && form && form.id === group.formAlternativeId &&
+            form.inflection && form.baseWord) return {index, word: form.baseWord}
+    }
+    return null
 }

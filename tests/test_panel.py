@@ -91,6 +91,16 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(len(ids), 2)
         self.assertEqual(self.request("library")["history"], ["bank"])
 
+    def test_extra_definition_links_preserve_history_on_revisit(self):
+        if self.engine.data_profile != "enriched" or not self.engine.syntax_model:
+            self.skipTest("Needs enriched data and syntax")
+        sense = self.request("revisit", "visibility")["groups"][0]["senses"][0]
+        self.assertEqual(sense["glossReading"]["word"], "visible")
+        result = self.request("revisit", "stockpiling", "People began stockpiling food and water.")
+        first, verb = result["groups"]
+        self.assertEqual(first["formAlternativeId"], verb["senses"][0]["id"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_form_link_preserves_the_context_and_original_entry(self):
         if self.engine.data_profile != "enriched" or not self.engine.reverse("")["vectors"]:
             self.skipTest("Needs enriched data with semantic ranking")

@@ -231,6 +231,17 @@ KeyboardPanel {
   readonly property var firstSense: readings[senseIndex] || ({})
   readonly property bool canStep: opened && !libraryOpen && !showingRecent && readings.length > 1
 
+  function selectGroup(index) {
+    if (index === selectedGroup || !groups[index]) return
+    speakingRegion = ""
+    selectedSenseId = ""
+    selectedGroup = index
+    if (loadedContent) loadedContent.fadeEntry()
+    detailsOpen = false
+    fallback.reset()
+    if (loadedContent) loadedContent.offset = 0
+  }
+
   function stepSense(delta) {
     if (!canStep) return
     const next = Navigation.nextIndex(senseIndex, delta, readings.length)
@@ -980,7 +991,9 @@ KeyboardPanel {
     property bool primary: false
     property int senseNumber: 0
     property bool explaining: false
-    readonly property string explanationText: Reading.explanation(sense)
+    readonly property var relatedGloss: sense.glossReading &&
+      (!Reading.explanation(sense) || sense.explanation.source === "lexcore-rule") ? sense.glossReading : ({})
+    readonly property string explanationText: relatedGloss.definition || Reading.explanation(sense)
     readonly property var baseReading: sense.baseReading || ({})
     onSenseChanged: explaining = false
     spacing: Style.space(8)
@@ -1080,11 +1093,16 @@ KeyboardPanel {
         visible: !!definition.explanationText
         horizontalPadding: 0
         foreground: panel.subdued
-        text: definition.explaining ? strings.t("hideExplanation") : strings.t("explainSimply")
+        text: definition.explaining ? strings.t("hideExplanation")
+          : definition.relatedGloss.word ? strings.t("glossHelp").arg(definition.relatedGloss.word)
+          : strings.t("explainSimply")
         onClicked: definition.explaining = !definition.explaining
       }
-      Label {
+      TermLink {
         Layout.fillWidth: true
+        word: definition.relatedGloss.word || ""
+        targetId: definition.relatedGloss.id || ""
+        Accessible.name: text
         visible: definition.explaining && !!text
         text: definition.explanationText
         font.family: panel.bookFont
@@ -1100,8 +1118,11 @@ KeyboardPanel {
         id: alternative
         Layout.fillWidth: true
         Layout.topMargin: Style.space(8)
-        readonly property string wording: definition.primary && panel.activeContext && !panel.detailsOpen
-          && !panel.result.expression ? Reading.alternative(panel.firstGroup, definition.sense.id) : ""
+        readonly property bool eligible: definition.primary && !!panel.activeContext &&
+          !panel.detailsOpen && !panel.result.expression
+        readonly property var form: eligible ? Reading.formAlternative(panel.groups, panel.firstGroup, definition.sense.id) : null
+        readonly property string wording: form ? strings.t("verbForm").arg(form.word)
+          : eligible ? Reading.alternative(panel.firstGroup, definition.sense.id) : ""
         visible: !!wording
         font.family: panel.bookFont
         font.pixelSize: panel.bodySize
@@ -1111,7 +1132,9 @@ KeyboardPanel {
         text: visible ? "<i>" + Reading.escapeText(strings.t("alsoPossible")) + "</i>  <a href='next'>" +
           Reading.escapeText(wording) + "</a>" : ""
         function follow() {
-          if (visible && wording) panel.stepSense(1)
+          if (!visible || !wording) return
+          if (form) panel.selectGroup(form.index)
+          else panel.stepSense(1)
         }
         onLinkActivated: follow()
         activeFocusOnTab: true
@@ -2041,16 +2064,7 @@ KeyboardPanel {
                   grammatical: true
                   current: panel.selectedGroup === index
                   text: panel.posLabel(modelData.pos).toLocaleLowerCase()
-                  onClicked: {
-                    if (index === panel.selectedGroup) return
-                    panel.speakingRegion = ""
-                    panel.selectedSenseId = ""
-                    panel.selectedGroup = index
-                    body.fadeEntry()
-                    panel.detailsOpen = false
-                    fallback.reset()
-                    scroll.contentY = 0
-                  }
+                  onClicked: panel.selectGroup(index)
                 }
               }
             }

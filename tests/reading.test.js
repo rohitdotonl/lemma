@@ -54,3 +54,13 @@ assert.equal(reading.alternative({senses:close.senses}, 'a'), '')
 assert.equal(reading.alternative({...close, senses:close.senses.slice(0,1)}, 'a'), '')
 close.senses[1].reference = {}
 assert.equal(reading.alternative(close, 'a'), '')
+assert.equal(reading.formGloss('past of go.', 'go'), 'past of <a href="base">go</a>.')
+const noun = {formAlternativeId:'b', senses:[{id:'a'}]}
+const verb = {pos:'verb', senses:[{id:'b', inflection:true, baseWord:'stockpile'}]}
+assert.equal(reading.formAlternative([noun,verb], noun, 'a').word, 'stockpile')
+assert.equal(reading.formAlternative([noun,verb], noun, 'a').index, 1)
+assert.equal(reading.formAlternative([noun,verb], noun, 'b'), null)
+assert.equal(reading.formAlternative([noun], noun, 'a'), null)
+assert.equal(reading.formAlternative([noun,{...verb,pos:'adj'}], noun, 'a'), null)
+verb.senses[0].baseWord = ''
+assert.equal(reading.formAlternative([noun,verb], noun, 'a'), null)

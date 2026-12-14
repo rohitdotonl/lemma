@@ -2,6 +2,8 @@
   "lemma": "Lemma",
   "alsoPossible": "Also possible",
   "possibleMeaning": "Possible meaning in this sentence",
+  "glossHelp": "What does “%1” mean?",
+  "verbForm": "verb form of %1",
   "explainSimply": "Explain simply",
   "hideExplanation": "Hide explanation",
   "search": "Search",
