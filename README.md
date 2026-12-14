@@ -82,6 +82,8 @@ When a part of speech has several meanings, use **‹** and **›** beside the c
 
 Double-click a word in the reading text to look it up using the surrounding sentence. When the same word appears twice in separate clauses, Lemma can use the clause you clicked. For example, the two occurrences of *bank* in “She deposited cash at the bank, then sat on the river bank” can open different readings. Follow underlined links with one click. Use **Alt+Left** and **Alt+Right** to retrace your steps. The panel keeps up to 50 entries in memory with their reading positions.
 
+With the updated enriched LexCore data, *waist* opens on the human body and *evolution* opens on gradual change. The [example placement review](https://github.com/rohitdotonl/lexcore#example-quality-and-current-evaluation) also corrected imported sentences across 276 words. For example, the sentence about a team advancing to the next round appears under making progress. Lemma uses the same corrected readings in lookup and practice. Saved meaning IDs stay intact.
+
 ## Home and Library
 
 Home shows Word of the Day and up to three recent searches. With history on, reopening from the bar within 60 seconds of closing an entry takes you back to it. With history off, reopening takes you straight to Home. The daily word changes with the local calendar. Previewing or bookmarking it leaves history unchanged.
