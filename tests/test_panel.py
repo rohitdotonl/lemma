@@ -321,6 +321,16 @@ class PanelTest(unittest.TestCase):
             self.assertEqual(page["groups"][0]["senses"][0]["id"], link["id"])
         self.assertEqual(self.request("library")["history"], [])
 
+    def test_separated_expression_before_another_clause(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Needs transitive verb entries")
+        entry = self.request("revisit", "sent", "She sent it off to the workshop.")
+        link = entry["expression"]
+        self.assertEqual(link["word"], "send off")
+        page = self.request("revisit", link["word"], link["definition"])
+        self.assertEqual(page["groups"][0]["senses"][0]["id"], link["id"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_reverse_suggestions_are_private(self):
         self.assertEqual(self.request("suggest", "?")["hint"], "describeWord")
         self.assertEqual(self.request("suggest", "?" + "a"*513)["hint"], "descriptionLong")
