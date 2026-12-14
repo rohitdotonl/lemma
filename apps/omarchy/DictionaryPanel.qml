@@ -2289,7 +2289,9 @@ KeyboardPanel {
                       id: group
                       required property int index
                       required property var modelData
-                      readonly property var meanings: Navigation.otherReadings(modelData.senses, group.index === panel.selectedGroup ? panel.senseIndex : -1)
+                      readonly property int primaryIndex: group.index === panel.selectedGroup ? panel.senseIndex : -1
+                      readonly property var meanings: Navigation.otherReadings(modelData.senses, primaryIndex)
+                      readonly property var headings: Navigation.sectionStarts(modelData, primaryIndex)
                       Layout.fillWidth: true
                       visible: meanings.length > 0
                       spacing: Style.space(7)
@@ -2310,13 +2312,30 @@ KeyboardPanel {
                       }
                       Repeater {
                         model: group.meanings
-                        delegate: Definition {
+                        delegate: ColumnLayout {
+                          id: readingRow
                           required property int index
                           required property var modelData
+                          readonly property var heading: group.headings[index] || null
                           Layout.fillWidth: true
                           Layout.topMargin: index > 0 ? Style.space(17) : 0
-                          sense: modelData
-                          senseNumber: Navigation.readingNumber(index, group.index === panel.selectedGroup ? panel.senseIndex : -1)
+                          spacing: Style.space(8)
+                          Label {
+                            Layout.fillWidth: true
+                            visible: !!readingRow.heading
+                            text: visible ? Commons.I18n.formatNumber(readingRow.heading.first) + "–" +
+                              Commons.I18n.formatNumber(readingRow.heading.last) + "   " + readingRow.heading.title : ""
+                            font.family: panel.bookFont
+                            font.pixelSize: panel.bodySize
+                            font.bold: true
+                            color: panel.subdued
+                            Accessible.role: Accessible.Heading
+                          }
+                          Definition {
+                            Layout.fillWidth: true
+                            sense: readingRow.modelData
+                            senseNumber: Navigation.readingNumber(readingRow.index, group.primaryIndex)
+                          }
                         }
                       }
                     }

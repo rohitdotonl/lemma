@@ -44,6 +44,8 @@ Fresh full installations include LexCore’s index of parent meanings. For an ex
 
 ## Find a meaning
 
+For a long entry such as *run*, expand **Other meanings**. A heading such as **To flow.** marks a range of nearby meanings that share a broader definition in the enriched dictionary. The numbers follow the original entry, even when the selected meaning appears above the list. Each meaning keeps its own examples and bookmark target.
+
 Click the book icon and start typing. Suggestions appear from the first letter, with parts of speech beside each word. Type more letters to narrow the list. Use **↑** and **↓** to choose a suggestion and **Enter** to open it. If the list is empty, press **Enter** to check the spelling.
 
 If you remember the meaning but have forgotten the word, type **?** followed by a description. Try `? fear of heights` for *acrophobia* or `? person who collects stamps` for *philatelist*. With enriched data, try `? someone who cuts hair` or `? fear of flying`. Use the arrow keys to choose a match. Enter opens the highlighted word or the first result. Each match includes a brief definition. Lemma uses that definition to open the relevant sense. Descriptions are processed on this device and stay out of History. Only opening a word can record a visit. Results depend on local definitions and can include partial matches. The preview and entry sometimes use different dictionary sources. Lemma passes the preview wording to LexCore to help choose the corresponding part of speech and meaning. See the [reverse search evaluation](https://github.com/rohitdotonl/lexcore#reverse-search-evaluation).

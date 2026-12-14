@@ -48,3 +48,20 @@ function otherReadings(senses, selected) {
 function readingNumber(index, selected) {
     return index + (selected >= 0 && index >= selected ? 2 : 1)
 }
+
+// Section offsets refer to the original page, before hiding the primary reading.
+function sectionStarts(group, selected) {
+    const starts = {}
+    const size = group.senses.length
+    for (const section of group.sections || []) {
+        let first = section.start
+        let last = first + section.count - 1
+        if (!Number.isInteger(first) || !Number.isInteger(section.count) ||
+            first < 0 || last >= size || section.count < 3 || !section.title) continue
+        if (first === selected) first++
+        if (last === selected) last--
+        const index = first - (selected >= 0 && selected < first ? 1 : 0)
+        starts[index] = {title: section.title, first: first + 1, last: last + 1}
+    }
+    return starts
+}

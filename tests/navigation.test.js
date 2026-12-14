@@ -65,3 +65,23 @@ test('a comparison selects its exact reading without changing a previous visit',
     assert.equal(trail[1].y, 0)
     assert.equal(nav.visit([], -1, 'fast', '', 'missing', groups)[0].senseId, undefined)
 })
+
+test('section ranges keep source numbering when the primary reading is elsewhere', () => {
+    const group = {senses: Array(9).fill({}), sections: [
+        {start:0, count:4, title:'Movement'}, {start:5, count:4, title:'Water'}
+    ]}
+    const starts = selected => JSON.parse(JSON.stringify(nav.sectionStarts(group, selected)))
+    assert.deepEqual(starts(-1), {
+        0:{title:'Movement', first:1, last:4}, 5:{title:'Water', first:6, last:9}
+    })
+    assert.deepEqual(starts(0), {
+        0:{title:'Movement', first:2, last:4}, 4:{title:'Water', first:6, last:9}
+    })
+    assert.equal(starts(3)[0].last, 3)
+    assert.equal(starts(5)[5].first, 7)
+    assert.equal(starts(7)[5].last, 9)
+    assert.equal(starts(8)[5].last, 8)
+    assert.equal(Object.keys(nav.sectionStarts({senses: []}, -1)).length, 0)
+    group.sections = [{start:-1, count:3, title:'bad'}, {start:7, count:3, title:'outside page'}]
+    assert.deepEqual(starts(-1), {})
+})
