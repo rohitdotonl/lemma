@@ -68,6 +68,20 @@ class PanelTest(unittest.TestCase):
         card = self.request("practice", prompt)["cards"][0]
         self.assertEqual(card["definition"], choice.get("displayDefinition") or choice["definition"])
 
+    def test_contextual_plural_survives_practice(self):
+        if self.engine.data_profile != "enriched" or not self.engine.sense_model:
+            self.skipTest("Requires the full sentence model")
+        result = self.request("lookup", "misfortunes", "She suffered many misfortunes.")
+        choice = result["groups"][0]["senses"][0]
+        self.assertIn("countable", choice["tags"])
+        self.assertEqual(result["key"], "misfortune")
+        self.request("save", result["key"], choice["id"])
+        saved = self.request("library")["savedReadings"]
+        self.assertEqual(saved, {"misfortune": choice["id"]})
+        prompt = [{"word": word, "senseId": sid} for word, sid in saved.items()]
+        card = self.request("practice", prompt)["cards"][0]
+        self.assertEqual(card["definition"], choice.get("displayDefinition") or choice["definition"])
+
     def test_bookmark_remembers_selected_meaning_without_storing_context(self):
         sentence = "A private sentence about a bank."
         entry = self.request("revisit", "bank", sentence)
