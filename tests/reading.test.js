@@ -52,6 +52,11 @@ assert.equal(reading.alternative(close, 'b'), '')
 assert.equal(reading.alternative({...close, alternativeId:'stale'}, 'a'), '')
 assert.equal(reading.alternative({senses:close.senses}, 'a'), '')
 assert.equal(reading.alternative({...close, senses:close.senses.slice(0,1)}, 'a'), '')
+const clustered = {...close, alternativeId:'c', senses:[...close.senses, {id:'c', definition:'A distinct reading.'}]}
+assert.equal(reading.alternativeIndex(clustered, 'a'), 2)
+assert.equal(reading.alternative(clustered, 'a'), 'A distinct reading.')
+assert.equal(reading.alternativeIndex(clustered, 'b'), -1)
+assert.equal(reading.alternativeIndex({...clustered, alternativeId:'missing'}, 'a'), -1)
 close.senses[1].reference = {}
 assert.equal(reading.alternative(close, 'a'), '')
 assert.equal(reading.formGloss('past of go.', 'go'), 'past of <a href="base">go</a>.')

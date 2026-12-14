@@ -1152,7 +1152,10 @@ KeyboardPanel {
         function follow() {
           if (!visible || !wording) return
           if (form) panel.selectGroup(form.index)
-          else panel.stepSense(1)
+          else {
+            const index = Reading.alternativeIndex(panel.firstGroup, definition.sense.id)
+            if (index > 0) panel.stepSense(index - panel.senseIndex)
+          }
         }
         onLinkActivated: follow()
         activeFocusOnTab: true

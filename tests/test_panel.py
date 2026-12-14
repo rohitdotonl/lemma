@@ -171,7 +171,14 @@ class PanelTest(unittest.TestCase):
     def test_practice_falls_back_to_definition_or_verified_form(self):
         if self.engine.data_profile != "enriched":
             self.skipTest("Needs enriched sources")
-        with patch("lexcore.study.passage", return_value=(None, [])):
+        study = self.engine.study
+
+        def without_sentence(*args, **kwargs):
+            result = study(*args, **kwargs)
+            result["card"]["prompt"] = None
+            return result
+
+        with patch.object(self.engine, "study", side_effect=without_sentence):
             cards = self.request("practice", ["menacing", "lives"])["cards"]
         self.assertEqual(len(cards), 2)
         self.assertEqual(cards[0]["sentence"], "")
@@ -265,11 +272,14 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(self.request("library")["history"], ["lives"])
 
     def test_alternative_survives_panel_revisit(self):
-        if self.engine.data_profile != "enriched" or not self.engine.sense_model:
-            self.skipTest("Needs the sense model")
-        result = self.request("revisit", "light", "The light was fading.")
-        group = result["groups"][0]
-        self.assertEqual(group["alternativeId"], group["senses"][1]["id"])
+        # Exercise the adapter independently of model confidence and prompt order.
+        entry = self.engine.lookup("light", example_limit=3)
+        group = entry["groups"][0]
+        target = group["senses"][2]["id"]
+        group["alternativeId"] = target
+        with patch.object(self.engine, "lookup", return_value=entry):
+            result = self.request("revisit", "light", "The light was fading.")
+        self.assertEqual(result["groups"][0]["alternativeId"], target)
         self.assertEqual(self.request("library")["history"], [])
 
     def test_reverse_preview_keeps_part_of_speech(self):

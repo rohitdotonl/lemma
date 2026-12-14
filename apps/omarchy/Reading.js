@@ -123,15 +123,19 @@ function comparisonText(item) {
         usageNote(item) + escapeText(item.definition)
 }
 
-// Only link a reading that can be reached with the existing Next control.
-function alternative(group, current) {
+// Clustered results may skip near-duplicates before the suggested meaning.
+function alternativeIndex(group, current) {
     if (!group || !group.alternativeId || !group.senses || group.senses.length < 2)
-        return ""
-    var first = group.senses[0], second = group.senses[1]
-    if (first.id !== current || second.id !== group.alternativeId ||
-        first.reference || second.reference || first.inflection || second.inflection)
-        return ""
-    return wording(second, first)
+        return -1
+    const first = group.senses[0]
+    if (first.id !== current || first.reference || first.inflection) return -1
+    return group.senses.findIndex((sense, index) => index > 0 && sense.id === group.alternativeId &&
+        !sense.reference && !sense.inflection)
+}
+
+function alternative(group, current) {
+    const index = alternativeIndex(group, current)
+    return index < 0 ? "" : wording(group.senses[index], group.senses[0])
 }
 
 function formAlternative(groups, group, current) {
