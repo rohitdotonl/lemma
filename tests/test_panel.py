@@ -52,6 +52,22 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(self.request("lookup", "march")["word"], "march")
         self.assertEqual(self.request("library")["history"], ["march"])
 
+    def test_saved_plural_keeps_its_meaning_under_the_resolved_headword(self):
+        if self.engine.data_profile != "enriched":
+            self.skipTest("Requires enriched noun forms")
+        result = self.request("lookup", "belongings")
+        key = result["key"]
+        self.assertEqual(key, "belonging")
+        choice = result["groups"][0]["senses"][0]
+        self.assertIn("owned", choice["definition"])
+        self.request("save", key, choice["id"])
+        library = self.request("library")
+        self.assertEqual(library["history"], [key])
+        self.assertEqual(library["savedReadings"], {key: choice["id"]})
+        prompt = [{"word": key, "senseId": choice["id"]}]
+        card = self.request("practice", prompt)["cards"][0]
+        self.assertEqual(card["definition"], choice.get("displayDefinition") or choice["definition"])
+
     def test_bookmark_remembers_selected_meaning_without_storing_context(self):
         sentence = "A private sentence about a bank."
         entry = self.request("revisit", "bank", sentence)
