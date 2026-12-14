@@ -77,6 +77,25 @@ class PanelTest(unittest.TestCase):
         self.assertIn("fracture", target["groups"][0]["senses"][0]["definition"])
         self.assertEqual(self.request("library")["history"], ["break", "broke"])
 
+    def test_split_inflections_share_one_history_entry(self):
+        if self.engine.data_profile != "enriched" or not self.engine.syntax_model:
+            self.skipTest("Needs enriched data and optional syntax")
+        for sentence, root, vowel in (("He lives in Leeds.", "live", "ɪ"),
+                                      ("We saved three lives.", "life", "aɪ")):
+            result = self.request("lookup", "lives", sentence)
+            sense = result["groups"][0]["senses"][0]
+            self.assertEqual(sense["baseWord"], root)
+            self.assertTrue(all(vowel in row["ipa"] for row in sense["regions"]))
+        self.assertEqual(self.request("library")["history"], ["lives"])
+
+    def test_alternative_survives_panel_revisit(self):
+        if self.engine.data_profile != "enriched" or not self.engine.sense_model:
+            self.skipTest("Needs the sense model")
+        result = self.request("revisit", "light", "The light was fading.")
+        group = result["groups"][0]
+        self.assertEqual(group["alternativeId"], group["senses"][1]["id"])
+        self.assertEqual(self.request("library")["history"], [])
+
     def test_reverse_preview_keeps_part_of_speech(self):
         if self.engine.data_profile != "enriched" or not self.engine.reverse("")["available"]:
             self.skipTest("Needs enriched search")

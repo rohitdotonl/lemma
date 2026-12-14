@@ -28,7 +28,7 @@ A fresh install downloads about 606 MB from 14 source files and takes several mi
 
 For optional offline semantic ranking, replace `| bash` in the install command with `| bash -s -- --semantic`. This downloads about 31 MB of pinned [MinishLab English embeddings](https://huggingface.co/minishlab/potion-base-8M) and builds a local search index. Allow about 42 MiB of additional disk space for the full edition or 35 MiB for compact. Once installed, ordinary updates reuse the model. No account, hosted inference or API key is required.
 
-For a lightweight grammar upgrade, use `| bash -s -- --syntax`. This selects the part of speech from a sentence, as in *The sun rose at six* and *The red rose was beautiful*. It needs the full dictionary and adds about 2.4 MB. It works without the vector index or a separate inference runtime. The shell installer upgrades compact data to full.
+For a lightweight grammar upgrade, use `| bash -s -- --syntax`. This selects the part of speech from a sentence, as in *The sun rose at six* and *The red rose was beautiful*. It can also recognise a common form like *asked* or *books* without a sentence when the dictionary confirms the base word. It needs the full dictionary and adds about 2.4 MB. It works without the vector index or a separate inference runtime. The shell installer upgrades compact data to full.
 
 For closer distinctions between meanings, use `| bash -s -- --senses` instead. This installs the full dictionary, the grammar upgrade, the vectors above and [Ettin-150m-WSD](https://huggingface.co/sign/Ettin-150m-WSD). It requires [uv](https://docs.astral.sh/uv/) and compatible Python wheels. Allow about 360 MiB beyond the vector installation on Linux ARM64, plus temporary build space. This option upgrades compact data to full. Ordinary updates retain installed options. If you installed the sense model before the grammar upgrade, run the installer once with `--syntax` to add it.
 
@@ -55,6 +55,8 @@ give up
 The italic labels describe the current meaning. For *read*, “transitive or intransitive” covers both “I read the letter” and “I read every day”. The study notes explain both uses together. A label such as “usually uncountable” keeps its qualification.
 
 For short forms such as *bike* or *ad*, Lemma can show the full meaning above the original source note. Select the italic note to open the matching definition of *bicycle* or *advertisement*. Expanding the entry keeps the meaning visible. Ambiguous references can still show just the original wording.
+
+A single spelling can have different roots and pronunciations. Look up **lives** and switch between noun and verb to see **life** and **live**. Try **lives | He lives in Leeds.** and **lives | We saved three lives.** Both visits share one history entry.
 
 When you see a grammar note such as “simple past of **break**”, follow the underlined base word to open its meanings. You can also focus the link with Tab and press Enter. Lemma carries the sentence into the new lookup. For an inflected verb or noun, LexCore can show **Possible meaning in this sentence**. Following the link opens that reading and keeps the part of speech. Try `books | She books a table for dinner.` The preview is an estimate. You can still browse other meanings. The original entry keeps its own pronunciation. Use Back to return.
 
