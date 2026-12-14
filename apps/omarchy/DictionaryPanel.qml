@@ -982,7 +982,7 @@ KeyboardPanel {
       Label {
         Layout.fillWidth: true
         visible: !!text
-        text: (definition.sense.tags || []).join(", ")
+        text: (definition.sense.usageLabels || definition.sense.tags || []).join(", ")
         font.family: panel.bookFont
         font.italic: true
         color: panel.subdued
