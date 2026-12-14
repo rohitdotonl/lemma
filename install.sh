@@ -8,7 +8,8 @@ install_lemma() (
     case "$mode" in
         --auto|--full|--compact) ;;
         --semantic) mode=--auto; features=(--semantic) ;;
-        *) echo "Use --full, --compact or --semantic" >&2; exit 2 ;;
+        --senses) mode=--full; features=(--senses) ;;
+        *) echo "Use --full, --compact, --semantic or --senses" >&2; exit 2 ;;
     esac
     unset PYTHONPATH PYTHONHOME DICTIONARY_DATA
     /usr/bin/python3 -c 'import sys, site; sys.exit(0 if sys.version_info >= (3,11) and site.ENABLE_USER_SITE else "System Python 3.11+ with user packages is required.")'
