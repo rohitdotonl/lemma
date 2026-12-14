@@ -26,7 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/rohitdotonl/lemma/main/install.sh |
 
 The [installer](install.sh) downloads Lemma and LexCore from GitHub, builds the indexes on your computer and adds the book icon to your bar. Updates preserve your plugin ID, bar position and bookmarks.
 
-A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The three finished indexes use about 916 MB, including the offline search index. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
+A fresh install downloads about 606 MB from 14 source files and takes several minutes. Allow 2 GB of free space during setup. The three finished indexes use about 789 MB, including the offline search index. The installer verifies every source against a pinned SHA-256 checksum and removes the temporary files after building.
 
 For optional offline semantic ranking, replace `| bash` in the install command with `| bash -s -- --semantic`. This downloads about 31 MB of pinned [MinishLab English embeddings](https://huggingface.co/minishlab/potion-base-8M) and builds a local search index. Allow about 42 MiB of additional disk space for the full edition or 35 MiB for compact. Once installed, ordinary updates reuse the model. No account, hosted inference or API key is required.
 
@@ -36,7 +36,7 @@ For closer distinctions between meanings, use `| bash -s -- --senses` instead. T
 
 The extra model compares competing definitions when you supply a sentence. It starts on the first eligible lookup and runs locally on the CPU. A plain word search skips it. It can still pick the wrong meaning, so other readings remain available. If the model cannot load, ordinary ranking continues.
 
-Run the same command to update the code and verify your existing indexes. The first update from an older search index rebuilds it locally. If vectors are installed, it also regenerates their search codes. To upgrade an older compact installation, replace `| bash` with `| bash -s -- --full` in the command above. For a smaller first install, use `| bash -s -- --compact` for Open English Wordnet alone (about 160 MiB).
+Run the same command to update the code and verify your existing indexes. The first update of an older locally built dictionary packs the spelling tables offline. Allow 500 MB of temporary free space. This saves about 127 MB in the full dictionary and 46 MB in the compact edition. The first update from an older search index rebuilds it locally. If vectors are installed, it also regenerates their search codes. To upgrade an older compact installation, replace `| bash` with `| bash -s -- --full` in the command above. For a smaller first install, use `| bash -s -- --compact` for Open English Wordnet alone (about 116 MiB).
 
 To review the code first, read the script and the Python installers in [Lemma](install.py) and [LexCore](https://github.com/rohitdotonl/lexcore/blob/main/install.py). For a manual install, install LexCore first, then run `python3 install.py` from this checkout. Run `omarchy-shell shell reloadPlugins` followed by `omarchy-bar put lexcore.lemma`. On an upgrade use the ID printed at the end of the installation path.
 
