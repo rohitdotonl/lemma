@@ -107,6 +107,7 @@ omarchy-shell lexcore.lemma lookupContext bank 'We sat on the river bank.'
 ## Reading and navigation
 
 - **Home** shows Word of the Day and up to three recent words. With history enabled, reopening an entry from the bar within 60 seconds can resume it. The Home binding starts at Home.
+- **Preliminary meaning** can appear while a second model checks the selected entry. With LexCore’s `lookup_progressively` method, the panel gets this definition during a single lookup. It can change. The panel waits for the final entry before enabling reading actions and recording the visit.
 - **Inside an entry**, double-click a word in the reading text for a contextual lookup. Follow an underlined link with one click. An expression link can take you to a phrase even when you selected just one word.
 - **Compare senses** with the arrows beside the meaning count. The definition, examples and associated pronunciations follow the reading. **Also possible** can point to an alternative. **Other meanings** lets you browse further.
 - **Retrace your steps** with Back and Forward. The panel keeps up to 50 visits in memory, including the selected reading and scroll position. Switching readings and retracing a visit leave persistent history alone.
@@ -147,11 +148,17 @@ The [local library](apps/omarchy/library.py) is ordinary, readable SQLite at `$X
 | --- | --- |
 | History, on by default | Successful lookups update one timestamp per resolved key. Suggestions, reverse descriptions, misses and daily previews add no visit. |
 | Bookmarks | The key, save time and, for new sense bookmarks, display spelling and sense ID |
-| Context | The panel can keep sentences and offsets in memory for navigation. They stay out of the library. |
+| Context | The panel can keep sentences and offsets in memory for navigation. They stay out of the library. LexCore keeps up to 256 prompt digests and score vectors per model in RAM. |
 | Practice | No grades or schedule. Following a word link can start a normal lookup. |
 | Audio and clipboard | Wikimedia may receive a word-identifying filename. LexCore limits the recording cache to 32 MiB. Copy sends the definition to the system clipboard. |
 
 **Library → History → Turn off history** stops new visits and hides recent words. Existing rows remain until removed. **Clear history → Clear all** also removes entries hidden by the filter. Bookmarks and the history preference survive. See [LexCore’s network and data notes](https://github.com/rohitdotonl/lexcore#privacy-and-offline-use) for setup downloads and audio caching.
+
+## Idle memory and startup
+
+With a LexCore version that provides `suspend_inference`, Lemma checks idle model use about every 30 seconds between requests. After two minutes without contextual lookup it releases the fallback process. After five minutes it releases both inference processes. When available memory is below 1.5 GiB on the host or a detected cgroup v2 limit, it can release both earlier. These are starting thresholds for desktop use. A warm reader with both models can use close to 1 GiB of RAM.
+
+Repeated comparisons can reuse scores even after suspension. A new sentence can still require a cold start. The panel stops its reader after 15 minutes without jobs. The 60-second bar resume window is independent of that timeout. Older API v1 engines return only complete entries and lack staged suspension.
 
 ## Troubleshooting
 

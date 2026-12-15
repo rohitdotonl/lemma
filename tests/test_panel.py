@@ -545,6 +545,47 @@ class PanelTest(unittest.TestCase):
         self.assertNotIn("coffee", forms[0])
         self.assertEqual(forms[1], ["up"])
 
+    def test_only_final_meaning_records_a_visit(self):
+        final = self.engine.lookup("bank")
+        def progressive(word, *, context, span, example_limit, on_preview):
+            self.assertEqual((word, context, span, example_limit), ("bank", "river bank", [6, 10], 3))
+            on_preview("initial")
+            self.assertFalse(client.library.library_path().exists())
+            return final
+        seen = []
+        with patch.object(self.engine, "lookup_progressively", side_effect=progressive, create=True) as run, patch.object(
+                self.engine, "lookup", side_effect=self.fail), patch.object(
+                client.library, "record", wraps=client.library.record) as record:
+            result = client.dispatch(self.engine, "lookup", "bank", "river bank", [6, 10], on_preview=seen.append)
+            run.assert_called_once()
+            self.assertEqual(seen, ["initial"])
+            self.assertEqual(result["groups"], final["groups"])
+            record.assert_called_once()
+
+    def test_legacy_preview_records_only_final_meaning(self):
+        preview = {"refinementPending": True, "groups": [{"senses": [{"definition": "initial"}]}]}
+        final = self.engine.lookup("bank")
+        def receive(gloss):
+            self.assertEqual(gloss, "initial")
+            self.assertFalse(client.library.library_path().exists())
+        with patch.object(LexCore, "lookup_progressively", None, create=True), patch.object(self.engine, "lookup", side_effect=[preview, final]) as lookup, patch.object(
+                client.library, "record", wraps=client.library.record) as record:
+            result = client.dispatch(self.engine, "lookup", "bank", "river bank", on_preview=receive)
+            self.assertTrue(lookup.call_args_list[0].kwargs["preview"])
+            self.assertEqual(lookup.call_count, 2)
+            self.assertEqual(result["groups"], final["groups"])
+            record.assert_called_once()
+            self.assertNotIn("refinementPending", result)
+
+    def test_completed_preview_needs_no_second_request(self):
+        final = self.engine.lookup("bank")
+        with patch.object(LexCore, "lookup_progressively", None, create=True), patch.object(self.engine, "lookup", return_value=dict(final, refinementPending=False)) as lookup:
+            result = client.dispatch(self.engine, "revisit", "bank", "river bank", on_preview=self.fail)
+            lookup.assert_called_once()
+            self.assertNotIn("refinementPending", result)
+            with client.library.connect() as db:
+                self.assertEqual(client.library.history(db), [])
+
     def test_worker_isolation(self):
         script = Path(__file__).resolve().parents[1] / "apps/omarchy/client.py"
         jobs = [None, {}, {"action": "lookup", "value": "bank", "context": "river bank"},

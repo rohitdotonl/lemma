@@ -214,6 +214,7 @@ KeyboardPanel {
   onLibraryOpenChanged: { endRound(); confirmClear = false; fallback.reset() }
   onOpenedChanged: {
     if (!opened) {
+      previewDefinition = ""
       endRound()
       confirmClear = false
       fallback.reset()
@@ -285,7 +286,9 @@ KeyboardPanel {
   property int trailIndex: -1
   property var pendingJobs: []
   property var activeJob: null
+  property string previewDefinition: ""
   property int nextLookup: 0
+  onNextLookupChanged: previewDefinition = ""
   property string statusKey: ""
   property Timer loadingDelay: Timer {
     interval: 150
@@ -648,7 +651,9 @@ KeyboardPanel {
 
   property Timer idleWorkerTimer: Timer {
     id: idleTimer
-    interval: 60000
+    // The backend sheds idle model processes first. Keep the reader's
+    // digest caches separate from the one-minute navigation resume window.
+    interval: 15 * 60 * 1000
     onTriggered: if (!panel.activeJob && !panel.pendingJobs.length) worker.running = false
   }
 
@@ -659,30 +664,39 @@ KeyboardPanel {
     function sendJob() {
       const job = panel.activeJob
       const action = job.action === "lookup" && !job.recordTrail ? "revisit" : job.action
-      write(JSON.stringify({action: action, value: job.value, context: job.context, span: job.span}) + "\n")
+      write(JSON.stringify({action: action, value: job.value, context: job.context, span: job.span,
+                            progressive: job.action === "lookup" && !!job.context && !job.targetId}) + "\n")
     }
     onStarted: sendJob()
     stdout: SplitParser { onRead: data => worker.finish(data) }
     onExited: if (panel.activeJob) finish("")
     function finish(response) {
-      idleTimer.restart()
       const job = panel.activeJob
+      if (!job) return
+      let data = null
+      try { data = JSON.parse(response) } catch (error) {}
+      // A provisional line belongs to this job. Keep the queue blocked
+      // until its final reply, even when the selection has changed.
+      if (data && typeof data.preview === "string") {
+        if (panel.opened && !panel.libraryOpen && Navigation.acceptPreview(job, panel.nextLookup))
+          panel.previewDefinition = data.preview
+        return
+      }
+      panel.previewDefinition = ""
       panel.activeJob = null
-      if (job) {
-        try {
-          const data = JSON.parse(response)
-          if (data.error) throw new Error("Lemma lookup failed")
-          panel.complete(job, data)
-        } catch (error) {
-          if (job.action === "practice") panel.complete(job, {error: true})
-          else if (job.action !== "study" && job.action !== "suggest" && (job.action !== "lookup" || job.serial === panel.nextLookup))
-            panel.statusKey = "error"
-          if (job.action === "suggest" && job.value === panel.searchValue) panel.candidates = []
-          if ((job.action === "suggest" && job.value === panel.searchValue) ||
-              (job.action === "lookup" && job.serial === panel.nextLookup))
-            panel.releaseHeight.after(32)
-          console.warn("Lemma:", String(error))
-        }
+      idleTimer.restart()
+      try {
+        if (!data || data.error) throw new Error("Lemma lookup failed")
+        panel.complete(job, data)
+      } catch (error) {
+        if (job.action === "practice") panel.complete(job, {error: true})
+        else if (job.action !== "study" && job.action !== "suggest" && (job.action !== "lookup" || job.serial === panel.nextLookup))
+          panel.statusKey = "error"
+        if (job.action === "suggest" && job.value === panel.searchValue) panel.candidates = []
+        if ((job.action === "suggest" && job.value === panel.searchValue) ||
+            (job.action === "lookup" && job.serial === panel.nextLookup))
+          panel.releaseHeight.after(32)
+        console.warn("Lemma:", String(error))
       }
       Qt.callLater(panel.startJob)
     }
@@ -1606,9 +1620,23 @@ KeyboardPanel {
       Label {
         Layout.fillWidth: true
         Layout.leftMargin: panel.inset
-        visible: !!panel.statusKey && !(panel.statusKey === "loading" && panel.loadingDelay.running) && (!panel.libraryOpen || panel.statusKey === "error")
-        text: panel.statusKey ? strings.t(panel.statusKey) : ""
+        visible: (!panel.libraryOpen && !!panel.previewDefinition) ||
+                 (!!panel.statusKey && !(panel.statusKey === "loading" && panel.loadingDelay.running) && (!panel.libraryOpen || panel.statusKey === "error"))
+        text: panel.previewDefinition ? strings.t("checkingContext") : panel.statusKey ? strings.t(panel.statusKey) : ""
         color: panel.subdued
+      }
+      Label {
+        Layout.fillWidth: true
+        Layout.leftMargin: panel.inset
+        Layout.rightMargin: panel.inset
+        visible: !panel.libraryOpen && !!panel.previewDefinition
+        text: panel.previewDefinition
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
+        maximumLineCount: 4
+        elide: Text.ElideRight
+        font.family: panel.bookFont
+        font.pixelSize: panel.bodySize
       }
       Label {
         Layout.fillWidth: true

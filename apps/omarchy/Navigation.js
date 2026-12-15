@@ -66,3 +66,7 @@ function sectionStarts(group, selected) {
     }
     return starts
 }
+
+function acceptPreview(job, serial) {
+    return job.action === "lookup" && job.serial === serial && !!job.context && !job.targetId
+}

@@ -94,3 +94,12 @@ test('two selections of the same spelling keep independent navigation entries', 
     assert.equal(nav.visit(next, 1, 'bank', line, '', [], [24, 28]), null)
     assert.equal(next[0].span[0], 10)
 })
+
+test('a temporary definition belongs only to the current contextual lookup', () => {
+    const job = {action: 'lookup', context: 'We sat on the bank.', serial: 7}
+    assert.ok(nav.acceptPreview(job, 7))
+    assert.equal(nav.acceptPreview(job, 8), false)
+    assert.equal(nav.acceptPreview({...job, action: 'study'}, 7), false)
+    assert.equal(nav.acceptPreview({...job, targetId: 'saved-reading'}, 7), false)
+    assert.equal(nav.acceptPreview({...job, context: ''}, 7), false)
+})

@@ -14,9 +14,11 @@ from lexcore.audio import play_recording, speak
 
 if __package__:
     from . import library
+    from .idle import IdlePolicy
     from .daily import daily_entry
 else:  # Quickshell starts this file directly.
     import library
+    from idle import IdlePolicy
     from daily import daily_entry
 
 
@@ -119,7 +121,7 @@ def practice(engine, words):
     return {"cards": cards}
 
 
-def dispatch(engine, action, argument="", context="", span=None):
+def dispatch(engine, action, argument="", context="", span=None, *, on_preview=None):
     if action == "practice":
         return practice(engine, argument)
     if action == "selection":
@@ -177,7 +179,18 @@ def dispatch(engine, action, argument="", context="", span=None):
     if action not in ("lookup", "revisit"):
         return {"invalid": True}
 
-    result = engine.lookup(argument, context=context, span=span, example_limit=3)
+    options = dict(context=context, span=span, example_limit=3)
+    if on_preview and context and callable(getattr(engine, "lookup_progressively", None)):
+        result = engine.lookup_progressively(argument, on_preview=on_preview, **options)
+    elif on_preview and context:
+        result = engine.lookup(argument, preview=True, **options)
+        if result.pop("refinementPending", False):
+            groups = result.get("groups")
+            if groups and groups[0].get("senses"):
+                on_preview(groups[0]["senses"][0]["definition"])
+            result = engine.lookup(argument, **options)
+    else:
+        result = engine.lookup(argument, **options)
     if any(g.get("spelling") for g in result.get("groups", [])):
         result["typedQuery"] = selected_text(argument)
     if result.get("key"):
@@ -189,6 +202,37 @@ def dispatch(engine, action, argument="", context="", span=None):
         result["historyEnabled"] = library.history_enabled(db)
         result["saved"] = library.saved(db, result.get("key"))
     return result
+
+
+def handle_request(engine, policy, line):
+    def preview(definition):
+        print(json.dumps({"preview": definition}), flush=True)
+
+    job = json.loads(line)
+    if not isinstance(job, dict) or not isinstance(job.get("action"), str):
+        raise ValueError("Expected an action")
+    context = job.get("context", "")
+    # Older API v1 engines can still serve single, complete responses.
+    managed = context and job["action"] in ("lookup", "revisit") and hasattr(engine, "suspend_inference")
+    try:
+        return dispatch(
+            engine, job["action"], job.get("value", ""), context, job.get("span"),
+            on_preview=preview if managed and job.get("progressive") is True else None,
+        )
+    finally:
+        if managed:
+            policy.used()
+
+
+def serve(engine):
+    policy = IdlePolicy(engine)
+    for line in policy.lines(sys.stdin.buffer):
+        try:
+            result = handle_request(engine, policy, line)
+        except (ValueError, TypeError, KeyError, sqlite3.Error, OSError, RecursionError):
+            result = {"error": True}
+        print(json.dumps(result), flush=True)
+        del line, result
 
 
 def main(args):
@@ -204,21 +248,7 @@ def main(args):
         return int(not speak(*args[1:]))
     with LexCore() as engine:
         if args == ["serve"]:
-            for line in sys.stdin:
-                try:
-                    job = json.loads(line)
-                    if not isinstance(job, dict) or not isinstance(job.get("action"), str):
-                        raise ValueError("Expected an action")
-                    result = dispatch(
-                        engine,
-                        job["action"],
-                        job.get("value", ""),
-                        job.get("context", ""),
-                        job.get("span"),
-                    )
-                except (ValueError, TypeError, KeyError, sqlite3.Error, OSError, RecursionError):
-                    result = {"error": True}
-                print(json.dumps(result), flush=True)
+            serve(engine)
         else:
             print(json.dumps(dispatch(engine, *args)))
     return 0
