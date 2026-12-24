@@ -121,6 +121,15 @@ def practice(engine, words):
     return {"cards": cards}
 
 
+def context_limited(engine):
+    """Report installed sentence features that could not help with this lookup."""
+    if not hasattr(engine, "status"):
+        return False
+    features = engine.status()["features"]
+    return (any(features.get(name) in ("failed", "retrying", "missing runtime") for name in ("senses", "fallback"))
+            or any(features.get(name) == "stale" for name in ("vectors", "grammar", "syntax", "register")))
+
+
 def dispatch(engine, action, argument="", context="", span=None, *, on_preview=None):
     if action == "practice":
         return practice(engine, argument)
@@ -195,6 +204,8 @@ def dispatch(engine, action, argument="", context="", span=None, *, on_preview=N
         result["typedQuery"] = selected_text(argument)
     if result.get("key"):
         result["exampleForms"] = engine.example_forms(result)
+    if context and result.get("groups") and context_limited(engine):
+        result["contextLimited"] = True
     result["audio"] = bool(shutil.which("mpv"))
     with library.connect(engine) as db:
         if action == "lookup" and result.get("key") and result.get("groups"):

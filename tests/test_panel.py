@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from apps.omarchy import client
 from lexcore import LexCore, data_path
@@ -51,6 +51,21 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(self.request("library")["history"], ["bank"])
         with client.library.connect(self.engine) as db:
             self.assertNotIn(line, "\n".join(db.iterdump()))
+
+    def test_reader_hears_when_sentence_features_are_unavailable(self):
+        def status(**features):
+            return Mock(return_value={"features": features})
+
+        line = "We sat on the river bank."
+        for features, limited in ((dict(senses="ready", vectors="active"), False),
+                                  (dict(senses="missing", vectors="missing"), False),
+                                  (dict(senses="retrying"), True), (dict(fallback="failed"), True),
+                                  (dict(senses="ready", syntax="stale"), True)):
+            with self.subTest(features), patch.object(self.engine, "status", status(**features), create=True):
+                self.assertEqual("contextLimited" in self.request("lookup", "bank", line), limited)
+                self.assertNotIn("contextLimited", self.request("lookup", "bank"))
+        # Engines without status() still answer.
+        self.assertFalse(client.context_limited(object()))
 
     def test_name_selection_and_history_share_one_key(self):
         if self.engine.data_profile != "enriched":
