@@ -54,6 +54,7 @@
   "invalid": "Enter a word or phrase.",
   "error": "Could not read the dictionary.",
   "checkingContext": "Preliminary meaning · Checking context…",
+  "contextLimited": "Some context checks are unavailable. This meaning may not fit the sentence.",
   "loading": "Looking up…",
   "byMeaning": "Words by meaning",
   "describeWord": "Describe the word after ? — try ? fear of heights",

@@ -62,8 +62,9 @@ Choose one option by replacing the final `| bash` with, for example, `| bash -s 
 | `--semantic` | Add local vectors for similarity ranking |
 | `--syntax` | Add grammatical classification to enriched data |
 | `--senses` | Include syntax, vectors and the Ettin 150M sense model. Requires uv and compatible wheels |
+| `--fallback` | Include everything in `--senses` and the optional 395M model for uncertain readings |
 
-**For the optional 395M fallback**, use [LexCore’s installer](https://github.com/rohitdotonl/lexcore#choose-an-installation) with `--fallback`. Lemma’s wrapper does not accept that flag. Both projects use the same dictionary installation. Restart the running panel worker after changing models. Local inference can add seconds on first use. [LexCore’s measurements](https://github.com/rohitdotonl/lexcore#measured-results) concern the engine alone and exclude the panel and selection capture.
+Both projects use the same dictionary installation. Restart the running panel worker after changing models. Local inference can add seconds on first use. [LexCore’s measurements](https://github.com/rohitdotonl/lexcore#measured-results) concern the engine alone and exclude the panel and selection capture.
 
 <details>
 <summary>Install just the plugin from a checkout</summary>
@@ -168,6 +169,7 @@ Repeated comparisons can reuse scores even after suspension. A new sentence can 
 | Old interface | After a reload, `omarchy-restart-shell` can clear cached components. It briefly restarts the desktop shell. |
 | No entries | Run `/usr/bin/python3 -m lexcore lookup dictionary --limit 1`. Check the Python user site and data path. Preserve files on checksum errors. |
 | Only the word arrives | Check primary selection support, AT-SPI and the app’s accessibility settings. Try a manually supplied sentence. |
+| “Some context checks are unavailable” | Run `/usr/bin/python3 -m lexcore status`. For `stale`, `failed` or `missing runtime`, rerun the installer with the same option, then restart the panel. A model marked `retrying` recovers by itself. Needs a LexCore version with `status`. |
 | Missing recording | Check mpv and the selected meaning. A transcription alone does not guarantee audio. |
 
 ## Development and reuse

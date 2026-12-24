@@ -2104,6 +2104,13 @@ KeyboardPanel {
             text: (panel.result.correction || panel.result.match === "spacing") ? strings.t("corrected").arg(panel.result.word || "").arg(panel.result.query || "") : strings.t("base").arg(panel.result.query || "")
             color: panel.subdued
           }
+          Label {
+            Layout.fillWidth: true
+            visible: !!panel.result.contextLimited
+            text: strings.t("contextLimited")
+            wrapMode: Text.Wrap
+            color: panel.subdued
+          }
           RowLayout {
             Layout.fillWidth: true
             spacing: Style.space(4)
